@@ -1,3 +1,5 @@
 <template>
-    <div />
+    <div class="flex flex-col gap-24">
+        <IntroAnimation class="-my-8" />
+    </div>
 </template>
