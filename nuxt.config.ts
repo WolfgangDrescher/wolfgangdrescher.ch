@@ -17,4 +17,11 @@ export default defineNuxtConfig({
             scan: true,
         },
     },
+    fonts: {
+        families: [
+            { name: 'Alegreya', weights: [400, 500], styles: ['normal', 'italic'] },
+            { name: 'Alegreya Sans', weights: [500, 700, 800], styles: ['normal'] },
+            { name: 'IBM Plex Mono', weights: [400, 500], styles: ['normal'] },
+        ],
+    },
 });
