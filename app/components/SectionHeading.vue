@@ -1,5 +1,11 @@
+<script setup>
+defineProps({
+    as: { type: String, default: 'h2' },
+});
+</script>
+
 <template>
-    <h2 class="relative font-sans text-3xl/none font-extrabold tracking-[-0.01em] sm:text-4xl/none">
+    <component :is="as" class="relative font-sans text-3xl/none font-extrabold tracking-[-0.01em] sm:text-4xl/none">
         <PixelMarker /><slot />
-    </h2>
+    </component>
 </template>
