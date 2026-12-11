@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+    <rect width="16" height="16" rx="3" fill="#f4f4f5"/>
+    <linearGradient id="voices" gradientUnits="userSpaceOnUse" x1="-3" x2="15.5">
+        <stop offset="0" stop-color="#dc2626"/>
+        <stop offset=".6" stop-color="#0ea5e9"/>
+        <stop offset="1" stop-color="#14b8a6"/>
+    </linearGradient>
+    <g fill="#d4d4d8">
+        <rect y="3.75" width="16" height=".5"/>
+        <rect y="6.42" width="16" height=".5"/>
+        <rect y="9.08" width="16" height=".5"/>
+        <rect y="11.75" width="16" height=".5"/>
+    </g>
+    <g fill="url(#voices)">
+        <rect x="1.5" y="2.7" width="2.6" height="2.6"/>
+        <rect x="3.85" y="2.7" width=".5" height="10.6"/>
+        <rect x="4.1" y="10.7" width="2.6" height="2.6"/>
+        <rect x="6.45" y="5.37" width=".5" height="7.93"/>
+        <rect x="6.7" y="5.37" width="2.6" height="2.6"/>
+        <rect x="9.05" y="5.37" width=".5" height="7.93"/>
+        <rect x="9.3" y="10.7" width="2.6" height="2.6"/>
+        <rect x="11.65" y="2.7" width=".5" height="10.6"/>
+        <rect x="11.9" y="2.7" width="2.6" height="2.6"/>
+    </g>
+</svg>

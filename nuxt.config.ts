@@ -24,4 +24,11 @@ export default defineNuxtConfig({
             { name: 'IBM Plex Mono', weights: [400, 500], styles: ['normal'] },
         ],
     },
+    app: {
+        head: {
+            link: [
+                { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+            ],
+        },
+    },
 });
