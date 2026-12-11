@@ -26,6 +26,11 @@ export default defineNuxtConfig({
     },
     app: {
         head: {
+            htmlAttrs: { lang: 'de' },
+            title: 'Wolfgang Drescher · Musiktheorie und digitale Notenanalyse',
+            meta: [
+                { name: 'description', content: 'Professor für Musiktheorie an der Hochschule für Musik Freiburg. Digitale Werkzeuge, mit denen sich Noten durchsuchen, analysieren und erforschen lassen.' },
+            ],
             link: [
                 { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
             ],
