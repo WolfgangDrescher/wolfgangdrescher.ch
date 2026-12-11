@@ -24,5 +24,21 @@ export default defineContentConfig({
                 role: z.enum(['author', 'contributor']).default('contributor'),
             }),
         }),
+        vita: defineCollection({
+            type: 'data',
+            source: 'vita.yaml',
+            schema: z.object({
+                categories: z.array(z.object({
+                    title: z.string(),
+                    icon: z.string(),
+                })),
+                entries: z.array(z.object({
+                    period: z.string(),
+                    description: z.string(),
+                    category: z.string(),
+                    isOnHome: z.boolean().default(false),
+                })),
+            }),
+        }),
     },
 });

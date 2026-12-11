@@ -4,5 +4,6 @@
         <HeroSection />
         <ProjectsSection />
         <OpenSourceSection />
+        <VitaSection />
     </div>
 </template>
