@@ -15,5 +15,14 @@ export default defineContentConfig({
                 isFeatured: z.boolean().default(false),
             }),
         }),
+        openSource: defineCollection({
+            type: 'page',
+            source: 'open-source/*.md',
+            schema: z.object({
+                name: z.string(),
+                url: z.string().url(),
+                role: z.enum(['author', 'contributor']).default('contributor'),
+            }),
+        }),
     },
 });

@@ -3,5 +3,6 @@
         <IntroAnimation class="-my-8" />
         <HeroSection />
         <ProjectsSection />
+        <OpenSourceSection />
     </div>
 </template>
