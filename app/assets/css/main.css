@@ -15,3 +15,12 @@
         font-size: 125%;
     }
 }
+
+@utility text-link {
+    color: var(--color-teal-700);
+    text-decoration: underline;
+
+    &:hover {
+        color: var(--color-teal-800);
+    }
+}
