@@ -19,3 +19,12 @@ Personal website, built with [Nuxt](https://nuxt.com),
 npm install
 npm run dev
 ```
+
+Screenshots for the project cards, sized for the browser frame, are written to
+`public/screenshots/<name>.png`:
+
+```bash
+node scripts/screenshot.js https://example.org example
+```
+
+`scripts/screenshots.sh` rebuilds all of them.
