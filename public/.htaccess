@@ -1,0 +1,2 @@
+# Written by `nuxt generate`.
+ErrorDocument 404 /404.html
