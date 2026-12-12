@@ -2,7 +2,7 @@
 const { data: vita } = await useAsyncData('vita', () => queryCollection('vita').first());
 const categories = computed(() => vitaCategories(vita.value));
 
-useHead({ title: 'Vita · Wolfgang Drescher' });
+usePageMeta({ title: 'Vita', hasPortrait: true });
 </script>
 
 <template>

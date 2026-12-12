@@ -9,7 +9,7 @@ if (!page.value) {
     throw createError({ statusCode: 404, statusMessage: 'Seite nicht gefunden', fatal: true });
 }
 
-useHead({ title: `${page.value.title} · Wolfgang Drescher` });
+usePageMeta({ title: page.value.title });
 </script>
 
 <template>

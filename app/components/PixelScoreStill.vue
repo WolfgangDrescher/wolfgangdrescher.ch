@@ -1,4 +1,7 @@
 <script setup>
+import { computed } from 'vue';
+import { MUTED, SCORE_ROWS, createSeededScene, drawScene } from '~/utils/pixelScore.js';
+
 const props = defineProps({
     cols: { type: Number, required: true },
     seed: { type: Number, required: true },

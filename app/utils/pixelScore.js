@@ -261,3 +261,7 @@ export function drawScene(painter, scene, time) {
     scene.ghosts.forEach(note => drawNote(painter, scene, note, time));
     scene.notes.forEach(note => drawNote(painter, scene, note, time));
 }
+
+export function seedFromText(text) {
+    return [...text].reduce((seed, char) => (Math.imul(seed, 31) + char.charCodeAt(0)) | 0, 0);
+}
