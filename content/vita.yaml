@@ -42,34 +42,34 @@ entries:
     - period: 2015 – 2016
       description: Tutorat für Musiktheorie für die Studierenden von Prof. John Leigh an der Hochschule für Musik Carl Maria von Weber Dresden
       category: Lehre und Entwicklung
-      icon: i-lucide-presentation
+      icon: i-lucide-university
       isOmittedFromPrint: true
     - period: 2015 – 2016
       description: Unterrichten der Musiktheorie Vorkurse für Studienbewerber an der Hochschule für Musik Carl Maria von Weber Dresden
       category: Lehre und Entwicklung
-      icon: i-lucide-presentation
+      icon: i-lucide-university
     - period: "2016"
       description: Unterrichten von Abiturienten am Gymnasium in Gundelfingen im Rahmen des Methodikunterrichts an der Musikhochschule Freiburg
       category: Lehre und Entwicklung
-      icon: i-lucide-presentation
+      icon: i-lucide-university
     - period: 2017 – 2018
       description: Tutorat für Musiktheorie für die Studierenden von Prof. Dr. Felix Diergarten an der Hochschule für Musik Freiburg im Breisgau
       category: Lehre und Entwicklung
-      icon: i-lucide-presentation
+      icon: i-lucide-university
       isOmittedFromPrint: true
     - period: 2017 – 2018
       description: Unterrichtsvertretungen für Prof. Dr. Felix Diergarten und Lehrproben mit Schul- und Kirchenmusikern im Rahmen des Master Studiums
       category: Lehre und Entwicklung
-      icon: i-lucide-presentation
+      icon: i-lucide-university
     - period: 2018 – 2021
       description: Lehrauftrag für Musiktheorie und Gehörbildung an der Musikhochschule Freiburg
       category: Lehre und Entwicklung
-      icon: i-lucide-presentation
+      icon: i-lucide-university
       isOnHome: true
     - period: seit 2021
       description: Professor für Musiktheorie an der Hochschule für Musik Freiburg im Breisgau
       category: Lehre und Entwicklung
-      icon: i-lucide-presentation
+      icon: i-lucide-university
       isOnHome: true
     - period: seit 2009
       description: Tätigkeit als Webentwickler und Programmierer
