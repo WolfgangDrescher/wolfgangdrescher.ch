@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join } from 'node:path';
-import { addPrerenderRoutes, defineNuxtModule } from 'nuxt/kit';
+import { addPrerenderRoutes, addServerHandler, createResolver, defineNuxtModule } from 'nuxt/kit';
 import { renderPdf } from './renderPdf.js';
 
 const PRINT_ROUTE = '/vita/print';
@@ -50,6 +50,8 @@ export default defineNuxtModule({
     meta: { name: 'vita-pdf' },
     setup(options, nuxt) {
         if (nuxt.options.dev) {
+            const { resolve } = createResolver(import.meta.url);
+            addServerHandler({ route: PDF_ROUTE, handler: resolve('./devHandler.js') });
             return;
         }
         // No page links to the print page, so the crawler would not find it.
