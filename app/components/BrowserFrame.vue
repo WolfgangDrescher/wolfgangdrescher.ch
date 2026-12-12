@@ -13,13 +13,13 @@ defineProps({
         <NuxtImg
             :src="screenshot"
             :alt
-            width="1472"
-            height="920"
+            :width="SCREENSHOT_WIDTH"
+            :height="SCREENSHOT_HEIGHT"
             sizes="736px lg:550px"
             densities="x1 x2"
             format="webp"
             loading="lazy"
-            class="block aspect-16/10 w-full object-cover object-top"
+            class="block w-full"
         />
     </div>
 </template>

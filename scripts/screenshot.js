@@ -2,10 +2,7 @@ import { mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import puppeteer from 'puppeteer';
-
-// Twice the widest layout width of BrowserFrame (736px, viewport around 796px).
-const IMAGE_WIDTH = 1472;
-const ASPECT_RATIO = 16 / 10;
+import { SCREENSHOT_HEIGHT, SCREENSHOT_WIDTH } from '../shared/utils/screenshot.js';
 
 const { values: options, positionals: [url, name] } = parseArgs({
     allowPositionals: true,
@@ -16,7 +13,7 @@ const { values: options, positionals: [url, name] } = parseArgs({
 });
 
 const viewportWidth = Number(options.width);
-const viewportHeight = viewportWidth / ASPECT_RATIO;
+const viewportHeight = viewportWidth * SCREENSHOT_HEIGHT / SCREENSHOT_WIDTH;
 
 // A fractional viewport height makes the image a pixel too tall or too short.
 if (!url || !name || !Number.isInteger(viewportHeight)) {
@@ -32,7 +29,7 @@ try {
     await page.setViewport({
         width: viewportWidth,
         height: viewportHeight,
-        deviceScaleFactor: IMAGE_WIDTH / viewportWidth,
+        deviceScaleFactor: SCREENSHOT_WIDTH / viewportWidth,
     });
     await page.goto(url, { waitUntil: 'networkidle2' });
     await page.evaluate(() => document.fonts.ready);
