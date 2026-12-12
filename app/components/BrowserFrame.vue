@@ -1,6 +1,6 @@
 <script setup>
 defineProps({
-    screenshot: { type: String, default: undefined },
+    screenshot: { type: String, required: true },
     alt: { type: String, default: '' },
 });
 </script>
@@ -11,7 +11,6 @@ defineProps({
             <i v-for="dot in 3" :key="dot" class="size-2.5 rounded-full bg-zinc-300" />
         </div>
         <NuxtImg
-            v-if="screenshot"
             :src="screenshot"
             :alt
             width="1472"
@@ -22,8 +21,5 @@ defineProps({
             loading="lazy"
             class="block aspect-16/10 w-full object-cover object-top"
         />
-        <div v-else aria-hidden="true" class="flex aspect-16/10 flex-col justify-center gap-7 p-7">
-            <div v-for="staff in 3" :key="staff" class="h-[33px] rounded-md bg-zinc-100" />
-        </div>
     </div>
 </template>
