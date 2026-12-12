@@ -1,4 +1,6 @@
 <script setup>
+import { useMouseInElement, usePreferredReducedMotion } from '@vueuse/core';
+
 const props = defineProps({
     project: { type: Object, required: true },
 });
@@ -7,10 +9,25 @@ const { onCardClick } = useCardLink();
 
 // Lets a domain wrap after its dots only.
 const labelParts = computed(() => props.project.label.split(/(?<=\.)/));
+
+const maxTiltDegrees = 3;
+const card = useTemplateRef('card');
+const { elementX, elementY, elementWidth, elementHeight, isOutside } = useMouseInElement(card);
+const reducedMotion = usePreferredReducedMotion();
+
+// Pointer offset from the card center, mapped to ±maxTiltDegrees.
+const tiltStyle = computed(() => {
+    if (isOutside.value || reducedMotion.value === 'reduce') return {};
+    return {
+        '--tilt-x': `${(0.5 - elementY.value / elementHeight.value) * 2 * maxTiltDegrees}deg`,
+        '--tilt-y': `${(elementX.value / elementWidth.value - 0.5) * 2 * maxTiltDegrees}deg`,
+    };
+});
 </script>
 
 <template>
     <article
+        ref="card"
         class="group flex cursor-pointer overflow-hidden rounded-[28px] bg-zinc-100 has-[h3_a:focus-visible]:outline-2 has-[h3_a:focus-visible]:outline-primary-700"
         :class="project.isFeatured ? 'flex-wrap items-center gap-8 py-8 pl-8 sm:py-12 sm:pl-12' : 'flex-col p-8'"
         :style="{ '--project-color': project.color }"
@@ -37,7 +54,12 @@ const labelParts = computed(() => props.project.label.split(/(?<=\.)/));
             </ul>
         </div>
         <div v-if="project.isFeatured" class="-mr-12 min-w-0 flex-[1_1_380px] perspective-[1400px]">
-            <BrowserFrame class="origin-left transform-[rotateY(-22deg)_rotateX(10deg)_rotateZ(2deg)]" />
+            <div class="origin-left transform-[rotateY(-22deg)_rotateX(10deg)_rotateZ(2deg)] transform-3d">
+                <BrowserFrame
+                    class="transform-[rotateX(var(--tilt-x,0deg))_rotateY(var(--tilt-y,0deg))] transition-transform duration-300 ease-out"
+                    :style="tiltStyle"
+                />
+            </div>
         </div>
     </article>
 </template>
