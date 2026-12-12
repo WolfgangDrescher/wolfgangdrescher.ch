@@ -23,28 +23,20 @@ entries:
       description: Klasse für Studienvorbereitung an der Musik-Akademie Basel in den Fächern Dirigieren (Prof. Dr. Felix Diergarten) und Klavier (Susanne Huber)
       category: Ausbildung
       icon: i-lucide-school
-    - period: "2016"
-      description: Bachelor of Music (B.Mus.) mit dem künstlerischen Schwerpunkt Orchesterdirigieren
-      category: Ausbildung
-      icon: i-lucide-graduation-cap
-      isOnHome: true
-    - period: "2018"
-      description: Master of Music (M.Mus.) mit dem pädagogischen Schwerpunkt Musiktheorie
-      category: Ausbildung
-      icon: i-lucide-graduation-cap
-      isOnHome: true
     - period: 2011 – 2015
-      description: Studium an der Hochschule für Musik Carl Maria von Weber Dresden im Fach Orchesterdirigieren (Bachelor) bei Prof. Ekkehard Klemm
+      description: Studium an der Hochschule für Musik Carl Maria von Weber Dresden bei Prof. Ekkehard Klemm, Abschluss 2016 als Bachelor of Music (B.Mus.) mit dem künstlerischen Schwerpunkt Orchesterdirigieren
       category: Ausbildung
-      icon: i-lucide-book-open
+      icon: i-lucide-graduation-cap
+      isOnHome: true
     - period: 2014 – 2016
       description: Studium an der Hochschule für Musik Carl Maria von Weber Dresden im Fach Musiktheorie (Bachelor) bei Prof. Dr. John Leigh
       category: Ausbildung
       icon: i-lucide-book-open
     - period: 2016 – 2018
-      description: Studium an der Hochschule für Musik Freiburg im Breisgau im Fach Musiktheorie (Master) bei Prof. Dr. Felix Diergarten
+      description: Studium an der Hochschule für Musik Freiburg im Breisgau bei Prof. Dr. Felix Diergarten, Abschluss als Master of Music (M.Mus.) mit dem pädagogischen Schwerpunkt Musiktheorie
       category: Ausbildung
-      icon: i-lucide-book-open
+      icon: i-lucide-graduation-cap
+      isOnHome: true
     - period: 2015 – 2016
       description: Tutorat für Musiktheorie für die Studierenden von Prof. John Leigh an der Hochschule für Musik Carl Maria von Weber Dresden
       category: Lehre und Entwicklung
