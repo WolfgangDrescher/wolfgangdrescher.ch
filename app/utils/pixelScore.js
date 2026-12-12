@@ -9,7 +9,7 @@ const COLS_PER_MOTIF_ENTRY = 14;
 const SEARCH_STEP = 0.7;
 const FLIGHT_TIME = 14;
 const INK = '#18181b';
-const MUTED = '#d4d4d8';
+export const MUTED = '#d4d4d8';
 const HIT_COLORS = ['#dc2626', '#0ea5e9', '#14b8a6'];
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
