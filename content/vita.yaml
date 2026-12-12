@@ -3,12 +3,12 @@ categories:
     - Lehre und Entwicklung
     - Musikalische Praxis
 skills:
-    - title: Sprachen
+    - title: Sprachen und Formate
       rows:
-          - [{ name: JavaScript, isFavorite: true }, { name: PHP }, { name: C++ }]
-          - [{ name: HTML }, { name: CSS }, { name: SVG }]
-          - [{ name: Humdrum, isFavorite: true }, { name: MEI }]
-    - title: Werkzeuge
+          - [{ name: JavaScript, isFavorite: true }, { name: C++ }, { name: PHP }]
+          - [{ name: HTML }, { name: CSS }, { name: SQL }]
+          - [{ name: Humdrum, isFavorite: true }, { name: MEI }, { name: SVG }]
+    - title: Frameworks und Tools
       rows:
           - [{ name: Vue, isFavorite: true }, { name: Nuxt, isFavorite: true }, { name: Tailwind }]
           - [{ name: humlib, isFavorite: true }, { name: Verovio }]
