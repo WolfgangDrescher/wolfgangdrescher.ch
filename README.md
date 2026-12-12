@@ -28,3 +28,8 @@ node scripts/screenshot.js https://example.org example
 ```
 
 `scripts/screenshots.sh` rebuilds all of them.
+
+`/vita/print` is the vita laid out for A4. `npm run generate` renders it to
+`dist/wolfgang-drescher-vita.pdf` with Puppeteer and fails if the PDF has more
+than two pages. Without the Chrome that Puppeteer downloads on install, set
+`PUPPETEER_EXECUTABLE_PATH` to a local Chrome.
