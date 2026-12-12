@@ -6,13 +6,15 @@ skills:
     - title: Sprachen und Formate
       rows:
           - [{ name: JavaScript, isFavorite: true }, { name: C++ }, { name: PHP }]
-          - [{ name: HTML }, { name: CSS }, { name: SQL }]
-          - [{ name: Humdrum, isFavorite: true }, { name: MEI }, { name: SVG }]
+          - [{ name: HTML }, { name: CSS }, { name: SQL }, { name: Bash }]
+          - [{ name: XML }, { name: SVG }, { name: MEI }]
+          - [{ name: "**kern", isFavorite: true }, { name: Humdrum }]
     - title: Frameworks und Tools
       rows:
           - [{ name: Vue, isFavorite: true }, { name: Nuxt, isFavorite: true }, { name: Tailwind }]
           - [{ name: humlib, isFavorite: true }, { name: Verovio }]
           - [{ name: Node.js }, { name: Git }, { name: GitHub Actions }]
+          - [{ name: Docker }, { name: Linux }]
 entries:
     - period: "2010"
       description: Matura am Gymnasium Leonhard Basel mit dem Schwerpunktfach Musik
