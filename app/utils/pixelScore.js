@@ -12,8 +12,6 @@ const INK = '#18181b';
 const MUTED = '#d4d4d8';
 const HIT_COLORS = ['#dc2626', '#0ea5e9', '#14b8a6'];
 
-const pick = list => list[Math.floor(Math.random() * list.length)];
-const random = (min, max) => min + Math.random() * (max - min);
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const fadeIn = (time, start, length) => clamp((time - start) / length, 0, 1);
 function smooth(x) {
@@ -21,7 +19,34 @@ function smooth(x) {
     return x * x * (3 - 2 * x);
 }
 
-function composeMotif() {
+// Mulberry32
+function seededRandom(seed) {
+    return () => {
+        seed = (seed + 0x6D2B79F5) | 0;
+        let mixed = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+        return ((mixed ^ (mixed >>> 14)) >>> 0) / 2 ** 32;
+    };
+}
+
+function createDice(nextRandom) {
+    const between = (min, max) => min + nextRandom() * (max - min);
+    return {
+        between,
+        chance: probability => nextRandom() < probability,
+        pick: list => list[Math.floor(between(0, list.length))],
+        shuffle(list) {
+            const shuffled = [...list];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(between(0, i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        },
+    };
+}
+
+function composeMotif({ pick }) {
     const steps = [0];
     const durs = [pick([1, 2])];
     for (let i = 1; i < MOTIF_LENGTH; i++) {
@@ -31,11 +56,11 @@ function composeMotif() {
     return { steps, durs };
 }
 
-function composeNotes(steps, durs, cols) {
+function composeNotes(steps, durs, cols, { between, chance, pick, shuffle }) {
     const motifDuration = durs.reduce((sum, dur) => sum + dur, 0);
     const highest = Math.max(...steps);
     const lowest = Math.min(...steps);
-    const voiceOrder = VOICE_RANGES.map((_, voice) => voice).sort(() => Math.random() - 0.5);
+    const voiceOrder = shuffle(VOICE_RANGES.map((_, voice) => voice));
     const entryCount = Math.max(3, Math.round(cols / COLS_PER_MOTIF_ENTRY));
     const spacing = Math.floor((cols - motifDuration - 3) / (entryCount - 1));
     const entries = VOICE_RANGES.map(() => []);
@@ -44,8 +69,8 @@ function composeNotes(steps, durs, cols) {
         const [top, bottom] = VOICE_RANGES[voice];
         const min = top + highest;
         entries[voice].push({
-            col: 2 + k * spacing + Math.floor(random(0, 3)),
-            base: Math.round(random(min, Math.max(min, bottom + lowest))),
+            col: 2 + k * spacing + Math.floor(between(0, 3)),
+            base: Math.round(between(min, Math.max(min, bottom + lowest))),
         });
     }
 
@@ -77,13 +102,13 @@ function composeNotes(steps, durs, cols) {
             }
             const limit = entry ? entry.col : cols;
             const dur = Math.min(pick([1, 1, 2]), limit - col);
-            const isRest = col > 0 && Math.random() < 0.2;
+            const isRest = col > 0 && chance(0.2);
             if (isRest || dur <= 0) {
                 col += 1;
                 continue;
             }
             const pull = row < middle - 1 ? 1 : row > middle + 1 ? -1 : 0;
-            const firstTry = pull && Math.random() < 0.4 ? pull * pick([1, 2]) : pick([-2, -1, 1, 2]);
+            const firstTry = pull && chance(0.4) ? pull * pick([1, 2]) : pick([-2, -1, 1, 2]);
             const freeRow = [firstTry, pick([-1, 1]), pick([-2, 2])]
                 .map(step => clamp(row + step, top, bottom))
                 .find(candidate => cells(col, candidate, dur).every(cell => !occupied.has(cell)));
@@ -120,15 +145,14 @@ function flightPosition(note, time) {
     };
 }
 
-// The new scene takes over the notes of the previous one as they looked at previousTime.
-export function createScene(cols, previous, previousTime = Infinity) {
-    const { steps, durs } = composeMotif();
+function composeScene(cols, previous, previousTime, dice) {
+    const { steps, durs } = composeMotif(dice);
     // A resized grid keeps the old notes at their place on screen.
     const colScale = previous ? cols / previous.cols : 1;
     const launch = (target, origin, isGhost) => {
         const from = origin && flightPosition(origin, previousTime);
-        const viaCol = random(0, cols - 1);
-        const viaRow = random(0, SCORE_ROWS - 1);
+        const viaCol = dice.between(0, cols - 1);
+        const viaRow = dice.between(0, SCORE_ROWS - 1);
         return {
             ...target,
             hitAt: undefined,
@@ -138,13 +162,13 @@ export function createScene(cols, previous, previousTime = Infinity) {
             startColor: origin?.hitAt <= previousTime ? HIT_COLORS[origin.voice] : null,
             viaCol,
             viaRow,
-            delay: target.col * 0.22 + random(0, 4),
+            delay: target.col * 0.22 + dice.between(0, 4),
             isGhost,
             windowAlpha: 0,
         };
     };
 
-    const notes = composeNotes(steps, durs, cols).map((note, i) =>
+    const notes = composeNotes(steps, durs, cols, dice).map((note, i) =>
         launch(note, previous?.notes[i % previous.notes.length], false));
     // Surplus notes of the previous scene fly into a new note and vanish there.
     const ghosts = (previous?.notes.slice(notes.length) ?? []).map((origin, i) => {
@@ -170,6 +194,16 @@ export function createScene(cols, previous, previousTime = Infinity) {
 
     const searchTime = Math.max(...voices.map(voice => voice.candidates)) * SEARCH_STEP;
     return { cols, notes, ghosts, voices, searchStart, end: searchStart + searchTime + 14, isFirst: !previous };
+}
+
+// The new scene takes over the notes of the previous one as they looked at previousTime.
+export function createScene(cols, previous, previousTime = Infinity) {
+    return composeScene(cols, previous, previousTime, createDice(Math.random));
+}
+
+// The same seed and cols always give the same scene.
+export function createSeededScene(cols, seed) {
+    return composeScene(cols, undefined, Infinity, createDice(seededRandom(seed)));
 }
 
 function windowBounds(notes, start) {
