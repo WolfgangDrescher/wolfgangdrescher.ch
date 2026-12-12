@@ -1,14 +1,7 @@
 <script setup>
 import { useIntersectionObserver } from '@vueuse/core';
 
-// Humdrum section label "*>" on an 11×5 grid.
-const pixels = [
-    [2, 0], [6, 0], [7, 0],
-    [0, 1], [2, 1], [4, 1], [7, 1], [8, 1],
-    [1, 2], [2, 2], [3, 2], [8, 2], [9, 2],
-    [0, 3], [2, 3], [4, 3], [7, 3], [8, 3],
-    [2, 4], [6, 4], [7, 4],
-];
+const pixels = SECTION_MARKER_PIXELS;
 
 const marker = useTemplateRef('marker');
 const isInView = ref(false);

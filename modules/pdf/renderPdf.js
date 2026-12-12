@@ -1,6 +1,7 @@
 import puppeteer from 'puppeteer';
 
-export async function renderPdf(url) {
+// inspect(page) runs before the PDF is made.
+export async function renderPdf(url, { inspect } = {}) {
     const browser = await puppeteer.launch();
     try {
         const page = await browser.newPage();
@@ -10,6 +11,7 @@ export async function renderPdf(url) {
             throw new Error(`${url} answered with status ${response.status()}.`);
         }
         await page.evaluate(() => document.fonts.ready);
+        if (inspect) await inspect(page);
         return await page.pdf({ preferCSSPageSize: true });
     } finally {
         await browser.close();

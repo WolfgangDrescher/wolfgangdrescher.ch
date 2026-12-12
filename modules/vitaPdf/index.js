@@ -1,42 +1,18 @@
-import { readFile, writeFile } from 'node:fs/promises';
-import { createServer } from 'node:http';
-import { extname, join } from 'node:path';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { addPrerenderRoutes, addServerHandler, createResolver, defineNuxtModule } from 'nuxt/kit';
-import { renderPdf } from './renderPdf.js';
+import { renderPdf } from '../pdf/renderPdf.js';
+import { countPdfPages, serveDir } from '../pdf/serveDir.js';
 
 const PRINT_ROUTE = '/vita/print';
 const PDF_ROUTE = '/wolfgang-drescher-vita.pdf';
 const MAX_PAGES = 2;
-const CONTENT_TYPES = {
-    '.css': 'text/css',
-    '.html': 'text/html',
-    '.js': 'text/javascript',
-    '.json': 'application/json',
-    '.svg': 'image/svg+xml',
-    '.woff2': 'font/woff2',
-};
-
-// The generated pages load their assets from absolute paths, so file:// does not work.
-function servePublicDir(publicDir) {
-    const server = createServer(async (request, response) => {
-        const { pathname } = new URL(request.url, 'http://localhost');
-        const file = join(publicDir, extname(pathname) ? pathname : join(pathname, 'index.html'));
-        try {
-            const body = await readFile(file);
-            response.writeHead(200, { 'Content-Type': CONTENT_TYPES[extname(file)] ?? 'application/octet-stream' });
-            response.end(body);
-        } catch {
-            response.writeHead(404).end();
-        }
-    });
-    return new Promise(resolveListening => server.listen(0, () => resolveListening(server)));
-}
 
 async function writePdf(publicDir) {
-    const server = await servePublicDir(publicDir);
+    const server = await serveDir(publicDir);
     try {
         const pdf = Buffer.from(await renderPdf(`http://localhost:${server.address().port}${PRINT_ROUTE}`));
-        const pageCount = pdf.toString('latin1').match(/\/Type\s*\/Page\b/g).length;
+        const pageCount = countPdfPages(pdf);
         if (pageCount > MAX_PAGES) {
             throw new Error(`The vita PDF has ${pageCount} pages, but at most ${MAX_PAGES} are allowed.`);
         }

@@ -8,6 +8,7 @@ usePageMeta({ hasPortrait: true });
         <HeroSection />
         <ProjectsSection />
         <OpenSourceSection />
+        <TalksSection />
         <VitaSection />
     </div>
 </template>

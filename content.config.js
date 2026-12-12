@@ -1,5 +1,12 @@
 import { defineCollection, defineContentConfig } from '@nuxt/content';
 import { z } from 'zod';
+import { isFullVersion, readTalkFiles } from './modules/talks/files.js';
+
+const rootDir = process.cwd();
+// Kept from Nuxt Content, so drafts never reach the browser.
+const hiddenTalks = isFullVersion() ? [] : readTalkFiles(rootDir).filter(talk => talk.isDraft).map(talk => `talks/${talk.slug}.md`);
+// Matches no file. It keeps the parse cache of the full version apart from the public one.
+const cacheMarker = isFullVersion() ? '.cache-full-version' : '.cache-public-version';
 
 export default defineContentConfig({
     collections: {
@@ -28,6 +35,16 @@ export default defineContentConfig({
                 url: z.string().url(),
                 summary: z.string(),
                 role: z.enum(['author', 'contributor']).default('contributor'),
+            }),
+        }),
+        talks: defineCollection({
+            type: 'page',
+            source: { include: 'talks/*.md', exclude: [...hiddenTalks, cacheMarker] },
+            schema: z.object({
+                date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+                occasion: z.string(),
+                location: z.string().optional(),
+                draft: z.boolean().default(false),
             }),
         }),
         vita: defineCollection({

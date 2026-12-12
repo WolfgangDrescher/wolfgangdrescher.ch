@@ -6,6 +6,8 @@
     "build": "nuxt build",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
+    "generate:talk": "TALKS_PRIVATE=true nuxt generate",
+    "preview:talk": "node scripts/serve.js dist-talks",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare"
   },

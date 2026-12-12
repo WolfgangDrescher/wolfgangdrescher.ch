@@ -1,4 +1,4 @@
-import { renderPdf } from './renderPdf.js';
+import { renderPdf } from '../pdf/renderPdf.js';
 
 export default defineEventHandler(async (event) => {
     const pdf = await renderPdf(`${getRequestURL(event).origin}/vita/print`);

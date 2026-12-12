@@ -22,6 +22,13 @@
     gap: 1.5rem;
 }
 
+/* Unlike card-grid, a single card keeps its width. */
+@utility talk-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 2.5rem 1.5rem;
+}
+
 @property --link-slur-depth {
     syntax: '<length>';
     inherits: false;
@@ -47,5 +54,28 @@
 
     @media (prefers-reduced-motion: reduce) {
         transition: none;
+    }
+}
+
+/* Notes beside a slide, rendered without prose components. */
+@utility talk-notes {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+
+    & :is(ul, ol) {
+        padding-left: 1.2rem;
+    }
+
+    & ul {
+        list-style: square;
+    }
+
+    & ol {
+        list-style: decimal;
+    }
+
+    & li::marker {
+        color: var(--color-teal-700);
     }
 }
