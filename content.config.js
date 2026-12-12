@@ -16,6 +16,7 @@ export default defineContentConfig({
                 year: z.number().int().optional(),
                 color: z.string().regex(/^#[0-9a-f]{6}$/),
                 stack: z.array(z.string()).optional(),
+                screenshot: z.string().optional(),
                 isFeatured: z.boolean().default(false),
             }),
         }),

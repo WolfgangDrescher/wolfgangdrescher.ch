@@ -56,6 +56,8 @@ const tiltStyle = computed(() => {
         <div v-if="project.isFeatured" class="-mr-12 min-w-0 flex-[1_1_380px] perspective-[1400px]">
             <div class="origin-left transform-[rotateY(-22deg)_rotateX(10deg)_rotateZ(2deg)] transform-3d">
                 <BrowserFrame
+                    :screenshot="project.screenshot"
+                    :alt="`Screenshot von ${project.title}`"
                     class="transform-[rotateX(var(--tilt-x,0deg))_rotateY(var(--tilt-y,0deg))] transition-transform duration-300 ease-out"
                     :style="tiltStyle"
                 />
