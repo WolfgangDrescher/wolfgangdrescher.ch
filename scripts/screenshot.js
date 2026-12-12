@@ -17,7 +17,7 @@ const viewportHeight = viewportWidth * SCREENSHOT_HEIGHT / SCREENSHOT_WIDTH;
 
 // A fractional viewport height makes the image a pixel too tall or too short.
 if (!url || !name || !Number.isInteger(viewportHeight)) {
-    console.error('Usage: node scripts/screenshot.js <url> <name> [--width <css px, multiple of 8>] [--delay <ms>]');
+    console.error('Usage: node scripts/screenshot.js <url> <name> [--width <css px, multiple of 16>] [--delay <ms>]');
     process.exit(1);
 }
 
