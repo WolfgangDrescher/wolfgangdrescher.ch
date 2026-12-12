@@ -57,6 +57,7 @@ const tiltStyle = computed(() => {
             <div class="origin-left transform-[rotateY(-22deg)_rotateX(10deg)_rotateZ(2deg)] transform-3d">
                 <BrowserFrame
                     :screenshot="project.screenshot"
+                    :url="project.label"
                     :alt="`Screenshot von ${project.title}`"
                     class="transform-[rotateX(var(--tilt-x,0deg))_rotateY(var(--tilt-y,0deg))] transition-transform duration-300 ease-out"
                     :style="tiltStyle"
