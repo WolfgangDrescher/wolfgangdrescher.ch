@@ -26,6 +26,7 @@ export default defineContentConfig({
             schema: z.object({
                 name: z.string(),
                 url: z.string().url(),
+                summary: z.string(),
                 role: z.enum(['author', 'contributor']).default('contributor'),
             }),
         }),

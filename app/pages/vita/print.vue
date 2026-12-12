@@ -21,6 +21,8 @@ useHead({
                 <VitaPrintHeading>{{ category.title }}</VitaPrintHeading>
                 <VitaTimeline :entries="category.entries" is-date-beside />
             </section>
+            <VitaPrintProjects />
+            <VitaPrintOpenSource />
             <footer class="break-inside-avoid pt-2 font-mono text-[.68rem]/none">
                 <span aria-hidden="true" class="block overflow-hidden whitespace-nowrap text-zinc-300"><span class="text-zinc-900">==</span> {{ barline }}</span>
                 <span class="mt-1.5 flex justify-between text-zinc-600">
