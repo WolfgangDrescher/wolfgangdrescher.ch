@@ -30,6 +30,8 @@ jobs:
                 run: npm ci
             -
                 name: Generate
+                env:
+                    PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
                 run: npm run generate
             -
                 name: Deploy
