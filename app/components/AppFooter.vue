@@ -23,7 +23,7 @@ const links = [
         <div class="flex flex-wrap items-center justify-between gap-x-7 gap-y-2">
             <span>© {{ year }} Wolfgang Drescher · Freiburg im Breisgau</span>
             <span class="flex flex-wrap gap-x-6 gap-y-2">
-                <NuxtLink v-for="link in links" :key="link.to" :to="link.to" class="text-primary-700 underline hover:text-primary-800">
+                <NuxtLink v-for="link in links" :key="link.to" :to="link.to" class="text-link">
                     {{ link.label }}
                 </NuxtLink>
             </span>
