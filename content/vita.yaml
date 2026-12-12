@@ -1,96 +1,112 @@
 categories:
-    - title: Schule
-      icon: i-lucide-school
-    - title: Diplome
-      icon: i-lucide-graduation-cap
-    - title: Studium
-      icon: i-lucide-book-open
-    - title: Lehrerfahrung
-      icon: i-lucide-presentation
-    - title: Tätigkeiten als Programmierer
-      icon: i-lucide-code
-    - title: Musikalische Praxis
-      icon: i-lucide-music
+    - Ausbildung
+    - Lehre und Entwicklung
+    - Musikalische Praxis
 entries:
     - period: "2010"
       description: Matura am Gymnasium Leonhard Basel mit dem Schwerpunktfach Musik
-      category: Schule
+      category: Ausbildung
+      icon: i-lucide-school
       isOnHome: true
     - period: 2010 – 2011
       description: Klasse für Studienvorbereitung an der Musik-Akademie Basel in den Fächern Dirigieren (Prof. Dr. Felix Diergarten) und Klavier (Susanne Huber)
-      category: Schule
+      category: Ausbildung
+      icon: i-lucide-school
     - period: "2016"
       description: Bachelor of Music (B.Mus.) mit dem künstlerischen Schwerpunkt Orchesterdirigieren
-      category: Diplome
+      category: Ausbildung
+      icon: i-lucide-graduation-cap
       isOnHome: true
     - period: "2018"
       description: Master of Music (M.Mus.) mit dem pädagogischen Schwerpunkt Musiktheorie
-      category: Diplome
+      category: Ausbildung
+      icon: i-lucide-graduation-cap
       isOnHome: true
     - period: 2011 – 2015
       description: Studium an der Hochschule für Musik Carl Maria von Weber Dresden im Fach Orchesterdirigieren (Bachelor) bei Prof. Ekkehard Klemm
-      category: Studium
+      category: Ausbildung
+      icon: i-lucide-book-open
     - period: 2014 – 2016
       description: Studium an der Hochschule für Musik Carl Maria von Weber Dresden im Fach Musiktheorie (Bachelor) bei Prof. Dr. John Leigh
-      category: Studium
+      category: Ausbildung
+      icon: i-lucide-book-open
     - period: 2016 – 2018
       description: Studium an der Hochschule für Musik Freiburg im Breisgau im Fach Musiktheorie (Master) bei Prof. Dr. Felix Diergarten
-      category: Studium
+      category: Ausbildung
+      icon: i-lucide-book-open
     - period: 2015 – 2016
       description: Tutorat für Musiktheorie für die Studierenden von Prof. John Leigh an der Hochschule für Musik Carl Maria von Weber Dresden
-      category: Lehrerfahrung
+      category: Lehre und Entwicklung
+      icon: i-lucide-presentation
     - period: 2015 – 2016
       description: Unterrichten der Musiktheorie Vorkurse für Studienbewerber an der Hochschule für Musik Carl Maria von Weber Dresden
-      category: Lehrerfahrung
+      category: Lehre und Entwicklung
+      icon: i-lucide-presentation
     - period: "2016"
       description: Unterrichten von Abiturienten am Gymnasium in Gundelfingen im Rahmen des Methodikunterrichts an der Musikhochschule Freiburg
-      category: Lehrerfahrung
+      category: Lehre und Entwicklung
+      icon: i-lucide-presentation
     - period: 2017 – 2018
       description: Tutorat für Musiktheorie für die Studierenden von Prof. Dr. Felix Diergarten an der Hochschule für Musik Freiburg im Breisgau
-      category: Lehrerfahrung
+      category: Lehre und Entwicklung
+      icon: i-lucide-presentation
     - period: 2017 – 2018
       description: Unterrichtsvertretungen für Prof. Dr. Felix Diergarten und Lehrproben mit Schul- und Kirchenmusikern im Rahmen des Master Studiums
-      category: Lehrerfahrung
+      category: Lehre und Entwicklung
+      icon: i-lucide-presentation
     - period: 2018 – 2021
       description: Lehrauftrag für Musiktheorie (Gehörbildung) an der Musikhochschule Freiburg
-      category: Lehrerfahrung
+      category: Lehre und Entwicklung
+      icon: i-lucide-presentation
       isOnHome: true
     - period: seit 2021
       description: Professor für Musiktheorie an der Hochschule für Musik Freiburg im Breisgau
-      category: Lehrerfahrung
+      category: Lehre und Entwicklung
+      icon: i-lucide-presentation
       isOnHome: true
     - period: seit 2009
       description: Tätigkeit als Webentwickler und Programmierer
-      category: Tätigkeiten als Programmierer
+      category: Lehre und Entwicklung
+      icon: i-lucide-code
     - period: 2010 – 2011
       description: Praktikum für Webdevelopment bei Gally Websolutions GmbH (Basel)
-      category: Tätigkeiten als Programmierer
+      category: Lehre und Entwicklung
+      icon: i-lucide-code
     - period: 2018 – 2021
       description: Festanstellung als Webentwickler bei jkweb ag, heute novu (Basel / Zürich)
-      category: Tätigkeiten als Programmierer
+      category: Lehre und Entwicklung
+      icon: i-lucide-code
       isOnHome: true
     - period: 2019 – 2020
       description: Mitarbeiter im Bereich IT an der Musikhochschule Freiburg im Breisgau
-      category: Tätigkeiten als Programmierer
+      category: Lehre und Entwicklung
+      icon: i-lucide-code
       isOnHome: true
     - period: "2011"
       description: Innerhalb der Klasse für Studienvorbereitung in Basel leitete und dirigierte ich regelmässig ein projektbezogenes Streichorchester
       category: Musikalische Praxis
+      icon: i-lucide-music
     - period: 2011 – 2015
       description: Während des Dirigierstudiums in Dresden hatte ich die Gelegenheit mehrere Orchester aus Sachsen zu dirigieren. Darunter das Philharmonische Orchester Zwickau, Elbland Philharmonie Sachsen, Neue Lausitzer Philharmonie, das Hochschulorchester der Hochschule für Musik Carl Maria von Weber Dresden und mehrere kleine studentische Ensembles im Bereich der Neuen Musik
       category: Musikalische Praxis
+      icon: i-lucide-music
     - period: "2013"
       description: Als Assistent von Monica Buckland leitete ich regelmässig Proben des Uniorchesters Dresden
       category: Musikalische Praxis
+      icon: i-lucide-music
     - period: "2013"
       description: Teilnahme an einem Meisterkurs von Jochen Wehner und Dirigieren des Abschlusskonzerts mit dem Polizeiorchester Sachsen.
       category: Musikalische Praxis
+      icon: i-lucide-music
     - period: "2014"
       description: Dirigat einer Vorstellung der Oper Xerxes von Georg Friedrich Händel im kleinen Haus des Staatsschauspiels Dresden, eine Opernproduktion der Hochschule für Musik Dresden und dem Hochschulorchester
       category: Musikalische Praxis
+      icon: i-lucide-music
     - period: "2015"
       description: Maestro suggeritore an der Semperoper Dresden bei der Semper 2 Produktion «Nachtausgabe» von Peter Ronnefeld als Assistent von Prof. Ekkehard Klemm
       category: Musikalische Praxis
+      icon: i-lucide-music
     - period: 2015 – 2017
       description: Teilnahme an mehreren Meisterkursen in Olmütz (Tschechien) bei Generalmusikdirektor Prof. Christian Kluttig, Dirigate an den Abschlusskonzert der Meisterkurse mit Mährische Philharmonie Olmütz
       category: Musikalische Praxis
+      icon: i-lucide-music
