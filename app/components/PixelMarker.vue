@@ -61,7 +61,7 @@ function flightStyle(index) {
     }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), print {
     .marker rect {
         opacity: 1;
         animation: none !important;

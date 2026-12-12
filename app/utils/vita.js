@@ -23,3 +23,7 @@ function entriesByCategory(vita, entries) {
 export function vitaCategories(vita) {
     return entriesByCategory(vita, vita.entries);
 }
+
+export function vitaCategoriesForPrint(vita) {
+    return entriesByCategory(vita, vita.entries.filter(entry => !entry.isOmittedFromPrint));
+}

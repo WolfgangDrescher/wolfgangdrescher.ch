@@ -34,12 +34,20 @@ export default defineContentConfig({
             source: 'vita.yaml',
             schema: z.object({
                 categories: z.array(z.string()),
+                skills: z.array(z.object({
+                    title: z.string(),
+                    rows: z.array(z.array(z.object({
+                        name: z.string(),
+                        isFavorite: z.boolean().default(false),
+                    }))),
+                })),
                 entries: z.array(z.object({
                     period: z.string(),
                     description: z.string(),
                     category: z.string(),
                     icon: z.string(),
                     isOnHome: z.boolean().default(false),
+                    isOmittedFromPrint: z.boolean().default(false),
                 })),
             }),
         }),

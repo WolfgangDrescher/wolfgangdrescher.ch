@@ -2,6 +2,17 @@ categories:
     - Ausbildung
     - Lehre und Entwicklung
     - Musikalische Praxis
+skills:
+    - title: Sprachen
+      rows:
+          - [{ name: JavaScript, isFavorite: true }, { name: PHP }, { name: C++ }]
+          - [{ name: HTML }, { name: CSS }, { name: SVG }]
+          - [{ name: Humdrum, isFavorite: true }, { name: MEI }]
+    - title: Werkzeuge
+      rows:
+          - [{ name: Vue, isFavorite: true }, { name: Nuxt, isFavorite: true }, { name: Tailwind }]
+          - [{ name: humlib, isFavorite: true }, { name: Verovio }]
+          - [{ name: Node.js }, { name: Git }, { name: GitHub Actions }]
 entries:
     - period: "2010"
       description: Matura am Gymnasium Leonhard Basel mit dem Schwerpunktfach Musik
@@ -38,6 +49,7 @@ entries:
       description: Tutorat für Musiktheorie für die Studierenden von Prof. John Leigh an der Hochschule für Musik Carl Maria von Weber Dresden
       category: Lehre und Entwicklung
       icon: i-lucide-presentation
+      isOmittedFromPrint: true
     - period: 2015 – 2016
       description: Unterrichten der Musiktheorie Vorkurse für Studienbewerber an der Hochschule für Musik Carl Maria von Weber Dresden
       category: Lehre und Entwicklung
@@ -50,6 +62,7 @@ entries:
       description: Tutorat für Musiktheorie für die Studierenden von Prof. Dr. Felix Diergarten an der Hochschule für Musik Freiburg im Breisgau
       category: Lehre und Entwicklung
       icon: i-lucide-presentation
+      isOmittedFromPrint: true
     - period: 2017 – 2018
       description: Unterrichtsvertretungen für Prof. Dr. Felix Diergarten und Lehrproben mit Schul- und Kirchenmusikern im Rahmen des Master Studiums
       category: Lehre und Entwicklung
@@ -72,6 +85,7 @@ entries:
       description: Praktikum für Webdevelopment bei Gally Websolutions GmbH (Basel)
       category: Lehre und Entwicklung
       icon: i-lucide-code
+      isOmittedFromPrint: true
     - period: 2018 – 2021
       description: Festanstellung als Webentwickler bei jkweb ag, heute novu (Basel / Zürich)
       category: Lehre und Entwicklung
