@@ -69,7 +69,8 @@ function composeNotes(steps, durs, cols, { between, chance, pick, shuffle }) {
         const [top, bottom] = VOICE_RANGES[voice];
         const min = top + highest;
         entries[voice].push({
-            col: 2 + k * spacing + Math.floor(between(0, 3)),
+            // The random offset must not push the last entry over the right edge.
+            col: Math.min(2 + k * spacing + Math.floor(between(0, 3)), cols - motifDuration),
             base: Math.round(between(min, Math.max(min, bottom + lowest))),
         });
     }
