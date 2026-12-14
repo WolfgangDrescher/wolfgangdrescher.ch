@@ -40,13 +40,20 @@ let sound;
 let soundedUntil = 0;
 
 const container = useTemplateRef('container');
-const isPointerMoving = ref(false);
-const { start: restartRestTimer } = useTimeoutFn(() => (isPointerMoving.value = false), IDLE_HIDE_MS, { immediate: false });
-useEventListener(container, 'pointermove', () => {
-    isPointerMoving.value = true;
-    restartRestTimer();
-});
-useEventListener(container, 'pointerleave', () => (isPointerMoving.value = false));
+const isRecentlyActive = ref(false);
+const { start: restartIdleTimer } = useTimeoutFn(() => (isRecentlyActive.value = false), IDLE_HIDE_MS, { immediate: false });
+function markActive() {
+    isRecentlyActive.value = true;
+    restartIdleTimer();
+}
+useEventListener(container, 'pointermove', markActive);
+useEventListener(container, 'pointerleave', () => (isRecentlyActive.value = false));
+
+// After a pick with the pointer the focus would return to the list's button and keep the controls shown.
+let isPointerInput = false;
+useEventListener('pointerdown', () => (isPointerInput = true), { capture: true });
+useEventListener('keydown', () => (isPointerInput = false), { capture: true });
+const scaleListContent = { onCloseAutoFocus: event => isPointerInput && event.preventDefault() };
 
 // Browsers only start sound after a click.
 const isSoundOn = ref(false);
@@ -214,7 +221,7 @@ onBeforeUnmount(() => sound?.close());
 </script>
 
 <template>
-    <div ref="container" class="group relative" :data-stirring="isPointerMoving || null">
+    <div ref="container" class="group relative" :data-controls-shown="isRecentlyActive || null">
         <div class="relative">
             <canvas
                 ref="canvas"
@@ -274,6 +281,8 @@ onBeforeUnmount(() => sound?.close());
                 v-if="!isStill"
                 v-model="scaleName"
                 :items="Object.keys(SCALES)"
+                :content="scaleListContent"
+                @update:open="open => open || markActive()"
                 aria-label="Skala"
                 variant="none"
                 size="xs"
