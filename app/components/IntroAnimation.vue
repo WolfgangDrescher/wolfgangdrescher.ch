@@ -53,6 +53,7 @@ const isSoundOn = ref(false);
 function toggleSound() {
     isSoundOn.value = !isSoundOn.value;
     if (isSoundOn.value) sound ??= createPixelSound();
+    sound.setScale(scaleName.value);
     if (!hasChosenRate) searchRate.value = isSoundOn.value ? AUDIBLE_RATE : SEARCH_RATES[0];
 }
 
@@ -182,6 +183,9 @@ function clearSeed() {
     seedInput.value.inputRef.focus();
 }
 
+const scaleName = ref(DEFAULT_SCALE);
+watch(scaleName, name => sound?.setScale(name));
+
 function replaySearch() {
     if (!canAnimate()) return;
     sceneTime = scene.searchStart - REPLAY_LEAD_STEPS;
@@ -265,6 +269,17 @@ onBeforeUnmount(() => sound?.close());
                 :ui="{ label: TRIMMED_TEXT }"
                 :aria-label="`Tempo der Suche: ${RATE_LABELS[searchRate]}, ändern`"
                 @click="cycleSearchRate"
+            />
+            <USelect
+                v-if="!isStill"
+                v-model="scaleName"
+                :items="Object.keys(SCALES)"
+                aria-label="Skala"
+                variant="none"
+                size="xs"
+                :class="[CONTROL_CLASS, ON_DEMAND]"
+                class="min-w-0"
+                :ui="{ base: 'h-6 font-mono text-xs', value: ['text-current', TRIMMED_TEXT], trailingIcon: 'text-current', content: 'w-max min-w-(--reka-select-trigger-width)', item: 'gap-4 font-mono text-xs' }"
             />
             <UButton
                 :icon="isSoundOn ? 'i-lucide-volume-2' : 'i-lucide-volume-x'"

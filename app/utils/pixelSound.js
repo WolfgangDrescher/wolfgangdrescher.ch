@@ -1,6 +1,20 @@
-// Every row is one step of a pentatonic scale, so any grid sounds consonant.
-
-const PENTATONIC = [0, 2, 4, 7, 9];
+// Every row is one step of a scale, counted in semitones above C.
+// The pentatonic default makes any grid sound consonant.
+export const DEFAULT_SCALE = 'Pentatonik Dur';
+// All rows of a microtonal scale span only a few semitones, so it starts in the middle register: E4 and G4.
+const QUARTER_TONES_FROM = 16;
+const EIGHTH_TONES_FROM = 19;
+const microtones = (size, from) => Array.from({ length: SCORE_ROWS }, (_, step) => from + step * size);
+export const SCALES = {
+    'Pentatonik Dur': [0, 2, 4, 7, 9],
+    'Pentatonik Moll': [0, 3, 5, 7, 10],
+    'Ionisch': [0, 2, 4, 5, 7, 9, 11],
+    'Zigeunermoll': [0, 2, 3, 6, 7, 8, 11],
+    'Ganzton': [0, 2, 4, 6, 8, 10],
+    'Chromatisch': Array.from({ length: 12 }, (_, step) => step),
+    'Vierteltöne': microtones(0.5, QUARTER_TONES_FROM),
+    'Achteltöne': microtones(0.25, EIGHTH_TONES_FROM),
+};
 const LOWEST_MIDI = 48;
 const MASTER_GAIN = 0.5;
 const ATTACK_SECONDS = 0.006;
@@ -21,9 +35,9 @@ const VOICE_TIMBRES = [
 ];
 
 // Row 0 is the top of the grid and the highest pitch.
-function frequency(row) {
+function frequency(row, scale) {
     const step = SCORE_ROWS - 1 - row;
-    const midi = LOWEST_MIDI + 12 * Math.floor(step / PENTATONIC.length) + PENTATONIC[step % PENTATONIC.length];
+    const midi = LOWEST_MIDI + 12 * Math.floor(step / scale.length) + scale[step % scale.length];
     return 440 * 2 ** ((midi - 69) / 12);
 }
 
@@ -41,6 +55,8 @@ export function createPixelSound() {
         return panner;
     });
 
+    let scale = SCALES[DEFAULT_SCALE];
+
     function pluck({ kind, row, voice }) {
         const { gain, decay, wave } = VOICINGS[kind];
         const timbre = VOICE_TIMBRES[voice];
@@ -49,7 +65,7 @@ export function createPixelSound() {
         const oscillator = context.createOscillator();
         const envelope = context.createGain();
         oscillator.type = wave ?? timbre.wave;
-        oscillator.frequency.value = frequency(row);
+        oscillator.frequency.value = frequency(row, scale);
         envelope.gain.setValueAtTime(0, context.currentTime);
         envelope.gain.linearRampToValueAtTime(gain * timbre.level, peaksAt);
         envelope.gain.exponentialRampToValueAtTime(0.0001, endsAt);
@@ -60,6 +76,9 @@ export function createPixelSound() {
 
     return {
         play: events => events.forEach(pluck),
+        setScale: (name) => {
+            scale = SCALES[name];
+        },
         close: () => context.close(),
     };
 }
