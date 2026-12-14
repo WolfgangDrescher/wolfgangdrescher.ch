@@ -26,7 +26,7 @@
     @media (hover: none) {
         @slot;
     }
-    &:is(.group:is([data-controls-shown], :has(form:hover), :has(:focus-visible), :has([aria-expanded="true"])) *) {
+    &:is(.group:is([data-controls-shown], :has(form:hover), :has([aria-expanded="true"])) *) {
         @slot;
     }
 }

@@ -8,7 +8,7 @@ const APPEAR_CURVE = 2;
 const SEED_DEBOUNCE_MS = 450;
 const SHADE_BOOST_ON_DARK = 2.2;
 // The controls are dark on the light top area and light on the dark one.
-const CONTROL_CLASS = 'rounded-full text-current hover:bg-white/10 active:bg-zinc-100 active:text-zinc-900 top-area-dark:hover:bg-black/5 top-area-dark:active:bg-zinc-800 top-area-dark:active:text-zinc-100';
+const CONTROL_CLASS = 'rounded-full text-current hover:bg-white/10 focus-visible:bg-white/10 focus-visible:ring-0 focus-visible:outline-none active:bg-zinc-100 active:text-zinc-900 top-area-dark:hover:bg-black/5 top-area-dark:focus-visible:bg-black/5 top-area-dark:active:bg-zinc-800 top-area-dark:active:text-zinc-100';
 // IBM Plex Mono sits high in its line box, trimming it centres the text beside the icons.
 const TRIMMED_TEXT = '[text-box:trim-both_cap_alphabetic]';
 // iOS Safari zooms into a text field with a smaller font.
@@ -48,6 +48,25 @@ function markActive() {
 }
 useEventListener(container, 'pointermove', markActive);
 useEventListener(container, 'pointerleave', () => (isRecentlyActive.value = false));
+
+// Held across a move within the controls: in between nothing has the focus and the next control would hide.
+const form = useTemplateRef('form');
+const hasKeyboardFocus = ref(false);
+useEventListener(form, 'focusin', async (event) => {
+    hasKeyboardFocus.value = event.target.matches(':focus-visible');
+    if (hasKeyboardFocus.value && enteredFromAbove(event)) {
+        await nextTick();
+        form.value.querySelector('input, button').focus();
+    }
+});
+// Tab lands on the speaker, the only control shown before the focus arrives; start at the first one instead.
+function enteredFromAbove({ relatedTarget }) {
+    return relatedTarget && !form.value.contains(relatedTarget)
+        && relatedTarget.compareDocumentPosition(form.value) & Node.DOCUMENT_POSITION_FOLLOWING;
+}
+useEventListener(form, 'focusout', (event) => {
+    if (!form.value.contains(event.relatedTarget)) hasKeyboardFocus.value = false;
+});
 
 // After a pick with the pointer the focus would return to the list's button and keep the controls shown.
 let isPointerInput = false;
@@ -221,7 +240,7 @@ onBeforeUnmount(() => sound?.close());
 </script>
 
 <template>
-    <div ref="container" class="group relative" :data-controls-shown="isRecentlyActive || null">
+    <div ref="container" class="group relative" :data-controls-shown="isRecentlyActive || hasKeyboardFocus || null">
         <div class="relative">
             <canvas
                 ref="canvas"
@@ -239,6 +258,7 @@ onBeforeUnmount(() => sound?.close());
             </div>
         </div>
         <form
+            ref="form"
             aria-label="Steuerung der Partitur"
             class="absolute right-3 bottom-2 flex max-sm:static max-sm:mx-3 max-sm:flex-wrap max-sm:justify-between max-sm:rounded-xl max-w-[calc(100%-1.5rem)] items-center gap-1 rounded-full p-1 bg-zinc-800/90 font-mono text-xs text-zinc-200 top-area-dark:bg-zinc-100/90 top-area-dark:text-zinc-900 sm:right-5 transition-opacity duration-300 motion-reduce:transition-none"
             :class="{ [HIDDEN_WHILE_PLAYING]: isSoundOn, 'transition-none': appearOpacity !== null }"
