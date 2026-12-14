@@ -1,5 +1,5 @@
 <script setup>
-import { useEventListener, usePreferredReducedMotion, useRafFn } from '@vueuse/core';
+import { useEventListener, usePreferredReducedMotion, useRafFn, useTimeoutFn } from '@vueuse/core';
 
 const STEP_MS = 110;
 // The controls fade in with the first pixels, slowly at first: the dark bar stands out far more than the grey pixels.
@@ -8,8 +8,23 @@ const APPEAR_CURVE = 2;
 const SHADE_BOOST_ON_DARK = 2.2;
 // The controls are dark on the light top area and light on the dark one.
 const CONTROL_CLASS = 'rounded-full text-current hover:bg-white/10 active:bg-zinc-100 active:text-zinc-900 top-area-dark:hover:bg-black/5 top-area-dark:active:bg-zinc-800 top-area-dark:active:text-zinc-100';
+// IBM Plex Mono sits high in its line box, trimming it centres the text beside the icons.
+const TRIMMED_TEXT = '[text-box:trim-both_cap_alphabetic]';
+// The controls leave this long after the pointer stops over the animation.
+const IDLE_HIDE_MS = 1000;
+// The controls beside the speaker only show while in use.
+const ON_DEMAND = 'hidden opacity-0 controls-shown:inline-flex controls-shown:opacity-100 transition-[opacity,background-color,color,display] transition-discrete duration-300 starting:opacity-0 motion-reduce:transition-none';
+// While the sound plays the speaker leaves with them, the score is enjoyed without controls.
+const HIDDEN_WHILE_PLAYING = 'opacity-0 controls-shown:opacity-100';
 // Longer frames come from a background tab and must not skip ahead.
 const MAX_FRAME_MS = 100;
+// Covers the notes that sound before the windows appear.
+const REPLAY_LEAD_STEPS = 5;
+// Slows the search and its sound down.
+const SEARCH_RATES = [1, 0.5, 0.25];
+const RATE_LABELS = { 1: '1×', 0.5: '½×', 0.25: '¼×' };
+// At full speed the three voices blur into a flicker.
+const AUDIBLE_RATE = 0.5;
 
 const canvas = useTemplateRef('canvas');
 const reducedMotion = usePreferredReducedMotion();
@@ -19,11 +34,21 @@ let sceneTime = 0;
 let sound;
 let soundedUntil = 0;
 
+const container = useTemplateRef('container');
+const isPointerMoving = ref(false);
+const { start: restartRestTimer } = useTimeoutFn(() => (isPointerMoving.value = false), IDLE_HIDE_MS, { immediate: false });
+useEventListener(container, 'pointermove', () => {
+    isPointerMoving.value = true;
+    restartRestTimer();
+});
+useEventListener(container, 'pointerleave', () => (isPointerMoving.value = false));
+
 // Browsers only start sound after a click.
 const isSoundOn = ref(false);
 function toggleSound() {
     isSoundOn.value = !isSoundOn.value;
     if (isSoundOn.value) sound ??= createPixelSound();
+    if (!hasChosenRate) searchRate.value = isSoundOn.value ? AUDIBLE_RATE : SEARCH_RATES[0];
 }
 
 function playUntil(time) {
@@ -96,7 +121,8 @@ function paintSettled() {
 const { pause, resume } = useRafFn(({ delta }) => {
     if (!scene) return;
     const cols = gridCols();
-    sceneTime += Math.min(delta, MAX_FRAME_MS) / STEP_MS;
+    const rate = sceneTime >= scene.searchStart ? searchRate.value : 1;
+    sceneTime += Math.min(delta, MAX_FRAME_MS) / STEP_MS * rate;
     if (cols !== scene.cols || sceneTime > scene.end) {
         scene = createScene(cols, scene, sceneTime);
         sceneTime = 0;
@@ -107,6 +133,20 @@ const { pause, resume } = useRafFn(({ delta }) => {
 }, { immediate: false });
 
 const canAnimate = () => reducedMotion.value !== 'reduce';
+const isStill = computed(() => !canAnimate());
+
+const searchRate = ref(SEARCH_RATES[0]);
+let hasChosenRate = false;
+function cycleSearchRate() {
+    hasChosenRate = true;
+    searchRate.value = SEARCH_RATES[(SEARCH_RATES.indexOf(searchRate.value) + 1) % SEARCH_RATES.length];
+}
+
+function replaySearch() {
+    if (!canAnimate()) return;
+    sceneTime = scene.searchStart - REPLAY_LEAD_STEPS;
+    soundedUntil = sceneTime;
+}
 
 onMounted(() => {
     scene = createScene(gridCols());
@@ -127,7 +167,7 @@ onBeforeUnmount(() => sound?.close());
 </script>
 
 <template>
-    <div class="relative">
+    <div ref="container" class="group relative" :data-stirring="isPointerMoving || null">
         <canvas
             ref="canvas"
             role="img"
@@ -136,10 +176,24 @@ onBeforeUnmount(() => sound?.close());
         />
         <form
             aria-label="Steuerung der Partitur"
-            class="absolute right-3 bottom-2 flex rounded-full bg-zinc-800/90 p-1 text-zinc-200 top-area-dark:bg-zinc-100/90 top-area-dark:text-zinc-900 sm:right-5"
+            class="absolute right-3 bottom-2 flex max-sm:static max-sm:mx-3 max-sm:flex-wrap max-sm:justify-between max-sm:rounded-xl max-w-[calc(100%-1.5rem)] items-center gap-1 rounded-full p-1 bg-zinc-800/90 font-mono text-xs text-zinc-200 top-area-dark:bg-zinc-100/90 top-area-dark:text-zinc-900 sm:right-5 transition-opacity duration-300 motion-reduce:transition-none"
+            :class="{ [HIDDEN_WHILE_PLAYING]: isSoundOn, 'transition-none': appearOpacity !== null }"
             :style="{ opacity: appearOpacity }"
             @submit.prevent
         >
+            <UButton v-if="!isStill" icon="i-lucide-rotate-ccw" color="neutral" variant="ghost" size="xs" :class="[CONTROL_CLASS, ON_DEMAND]" aria-label="Suche noch einmal abspielen" @click="replaySearch" />
+            <UButton
+                v-if="!isStill"
+                color="neutral"
+                variant="ghost"
+                size="xs"
+                :class="[CONTROL_CLASS, ON_DEMAND]"
+                class="w-9 justify-center tabular-nums"
+                :label="RATE_LABELS[searchRate]"
+                :ui="{ label: TRIMMED_TEXT }"
+                :aria-label="`Tempo der Suche: ${RATE_LABELS[searchRate]}, ändern`"
+                @click="cycleSearchRate"
+            />
             <UButton
                 :icon="isSoundOn ? 'i-lucide-volume-2' : 'i-lucide-volume-x'"
                 color="neutral"

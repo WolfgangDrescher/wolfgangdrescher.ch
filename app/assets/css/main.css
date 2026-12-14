@@ -16,6 +16,21 @@
     }
 }
 
+@custom-variant touch (@media (hover: none));
+
+/* The controls of the intro beside the speaker: always on touch or a narrow screen, else while in use. */
+@custom-variant controls-shown {
+    @media (width < 40rem) {
+        @slot;
+    }
+    @media (hover: none) {
+        @slot;
+    }
+    &:is(.group:is([data-stirring], :has(form:hover), :has(:focus-visible)) *) {
+        @slot;
+    }
+}
+
 /* Set on <html> by the color mode, see nuxt.config.ts. */
 @custom-variant top-area-dark (&:is([data-top-area="dark"] .top-area, [data-top-area="dark"] .top-area *));
 
