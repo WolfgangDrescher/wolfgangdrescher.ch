@@ -9,6 +9,9 @@ const COLS_PER_MOTIF_ENTRY = 14;
 const SEARCH_STEP = 0.7;
 const VOICE_STAGGER = 0.25;
 const FLIGHT_TIME = 14;
+const MID_FLIGHT_ALPHA = 0.4;
+// A note caught in flight by a new scene slows down over this many steps.
+const COAST_STEPS = 4;
 // The silence between the last note to settle and the first of the search.
 const PAUSE_BEFORE_SEARCH = 6;
 const INK = '#18181b';
@@ -142,30 +145,72 @@ function matchesMotif(notes, start, steps, durs) {
 }
 
 // Quadratic Bézier from the old position via a random point to the new one.
+const coastLeft = time => time < COAST_STEPS ? ((COAST_STEPS - time) / COAST_STEPS) ** 2 : 0;
+
 function flightPosition(note, time) {
     const flight = smooth((time - note.delay) / FLIGHT_TIME);
     const rest = 1 - flight;
+    // The coast ends where the flight starts and leaves the old flight at its speed.
+    const coast = -coastLeft(time) * COAST_STEPS / 2;
     return {
         flight,
-        col: rest * rest * note.startCol + 2 * flight * rest * note.viaCol + flight * flight * note.col,
-        row: rest * rest * note.startRow + 2 * flight * rest * note.viaRow + flight * flight * note.row,
+        col: rest * rest * note.startCol + 2 * flight * rest * note.viaCol + flight * flight * note.col + coast * note.coastCol,
+        row: rest * rest * note.startRow + 2 * flight * rest * note.viaRow + flight * flight * note.row + coast * note.coastRow,
     };
+}
+
+// In grid cells per step.
+function flightVelocity(note, time) {
+    const before = flightPosition(note, time - 0.01);
+    const after = flightPosition(note, time + 0.01);
+    return { col: (after.col - before.col) / 0.02, row: (after.row - before.row) / 0.02 };
+}
+
+// Halfway through a flight a note pulls its pixels together and changes its length.
+// While it coasts its pixels spread out again to sit on the grid.
+function spreadAt(note, flight, time) {
+    const startSpread = 1 - (1 - note.startSpread) * coastLeft(time);
+    return flight < 0.5 ? startSpread * (1 - 2 * flight) : 2 * flight - 1;
+}
+const lengthAt = (note, flight) => flight < 0.5 ? note.startDur : note.dur;
+
+// A note fades out to the middle of its flight and back in.
+function alphaAt(scene, note, time, flight) {
+    if (scene.isFirst) return fadeIn(time, 0, 5) * (0.35 + 0.65 * flight);
+    const from = flight < 0.5 ? note.startAlpha : 1;
+    return from - (from - MID_FLIGHT_ALPHA) * Math.sin(Math.PI * flight);
+}
+
+// A moving note slows down to the nearest cell ahead of it, a resting one stays where it is.
+function coastToGrid(position, velocity, colScale) {
+    const speedCol = velocity.col * colScale;
+    const isMoving = Math.hypot(speedCol, velocity.row) > 1e-6;
+    const coastTo = (start, speed) => isMoving ? Math.round(start + speed * COAST_STEPS / 2) : start;
+    const col = coastTo(position.col, speedCol);
+    const row = coastTo(position.row, velocity.row);
+    return { col, row, speedCol: (col - position.col) * 2 / COAST_STEPS, speedRow: (row - position.row) * 2 / COAST_STEPS };
 }
 
 function composeScene(cols, previous, previousTime, dice) {
     const { steps, durs } = composeMotif(dice);
     // A resized grid keeps the old notes at their place on screen.
     const colScale = previous ? cols / previous.cols : 1;
+    // A note in flight goes on as it looks, the new flight only changes its path.
     const launch = (target, origin, isGhost) => {
         const from = origin && flightPosition(origin, previousTime);
+        const coast = from && coastToGrid({ col: from.col * colScale, row: from.row }, flightVelocity(origin, previousTime), colScale);
         const viaCol = dice.between(0, cols - 1);
         const viaRow = dice.between(0, SCORE_ROWS - 1);
         return {
             ...target,
             hitAt: undefined,
-            startCol: from ? from.col * colScale : viaCol,
-            startRow: from?.row ?? viaRow,
-            startDur: origin?.dur ?? 1,
+            startCol: coast?.col ?? viaCol,
+            startRow: coast?.row ?? viaRow,
+            coastCol: coast?.speedCol ?? 0,
+            coastRow: coast?.speedRow ?? 0,
+            startDur: from ? lengthAt(origin, from.flight) : 1,
+            startSpread: from ? spreadAt(origin, from.flight, previousTime) : 1,
+            startAlpha: from ? alphaAt(previous, origin, previousTime, from.flight) : 1,
             startColor: origin?.hitAt <= previousTime ? HIT_COLORS[origin.voice] : null,
             viaCol,
             viaRow,
@@ -177,8 +222,12 @@ function composeScene(cols, previous, previousTime, dice) {
 
     const notes = composeNotes(steps, durs, cols, dice).map((note, i) =>
         launch(note, previous?.notes[i % previous.notes.length], false));
-    // Surplus notes of the previous scene fly into a new note and vanish there.
-    const ghosts = (previous?.notes.slice(notes.length) ?? []).map((origin, i) => {
+    // Surplus notes of the previous scene and its ghosts still in flight fly into a new note and vanish there.
+    const surplus = previous ? [
+        ...previous.notes.slice(notes.length),
+        ...previous.ghosts.filter(ghost => flightPosition(ghost, previousTime).flight < 1),
+    ] : [];
+    const ghosts = surplus.map((origin, i) => {
         const target = notes[i % notes.length];
         return { ...launch(target, origin, true), delay: target.delay };
     });
@@ -261,11 +310,9 @@ function drawSearchWindow(painter, palette, voice, voiceIndex, progress) {
 function drawNote(painter, palette, scene, note, time) {
     const { flight, col, row } = flightPosition(note, time);
     if (note.isGhost && flight >= 1) return;
-    const length = flight < 0.5 ? note.startDur : note.dur;
-    const spread = Math.abs(1 - 2 * flight);
-    const alpha = scene.isFirst
-        ? fadeIn(time, 0, 5) * (0.35 + 0.65 * flight)
-        : 1 - 0.6 * Math.sin(Math.PI * flight);
+    const length = lengthAt(note, flight);
+    const spread = spreadAt(note, flight, time);
+    const alpha = alphaAt(scene, note, time, flight);
     if (alpha <= 0) return;
     const paint = (color, opacity) => {
         for (let k = 0; k < length; k++) painter.pixel(col + k * spread, row, color, opacity);
