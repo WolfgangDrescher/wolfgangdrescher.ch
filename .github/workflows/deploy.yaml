@@ -5,6 +5,9 @@ on:
         branches:
             - master
     workflow_dispatch: ~
+    # Keeps the GitHub numbers on the open source cards current.
+    schedule:
+        - cron: '23 4 * * 1'
 
 concurrency:
     group: deploy
@@ -32,6 +35,7 @@ jobs:
                 name: Generate
                 env:
                     PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
+                    GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
                 run: npm run generate
             -
                 name: Deploy
