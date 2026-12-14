@@ -1,5 +1,5 @@
 <script setup>
-import { useEventListener, usePreferredReducedMotion, useRafFn, useTimeoutFn, watchDebounced } from '@vueuse/core';
+import { useEventListener, usePreferredReducedMotion, useClipboard, useRafFn, useTimeoutFn, watchDebounced } from '@vueuse/core';
 
 const STEP_MS = 110;
 // The controls fade in with the first pixels, slowly at first: the dark bar stands out far more than the grey pixels.
@@ -19,6 +19,7 @@ const IDLE_HIDE_MS = 1000;
 const ON_DEMAND = 'hidden opacity-0 controls-shown:inline-flex controls-shown:opacity-100 transition-[opacity,background-color,color,display] transition-discrete duration-300 starting:opacity-0 motion-reduce:transition-none';
 // While the sound plays the speaker leaves with them, the score is enjoyed without controls.
 const HIDDEN_WHILE_PLAYING = 'opacity-0 controls-shown:opacity-100';
+const MAX_RANDOM_SEED = 1e9;
 // Longer frames come from a background tab and must not skip ahead.
 const MAX_FRAME_MS = 100;
 // Covers the notes that sound before the windows appear.
@@ -122,9 +123,20 @@ function gridCols() {
     return Math.round(clientWidth / clientHeight * SCORE_ROWS);
 }
 
+// In development the seed on screen reproduces a scene as ?seed= in the address.
+const isDev = import.meta.dev;
+const route = useRoute();
+const seedToReproduce = () => isDev && route.query.seed ? Number(route.query.seed) : null;
+const randomSeed = () => Math.floor(Math.random() * MAX_RANDOM_SEED);
+const reproduction = ref(null);
+const { copy, copied } = useClipboard();
+const copyReproduction = () => copy(new URL(reproduction.value.query, window.location.href).href);
+
 function composeNextScene(cols, previous, previousTime) {
     sceneSeed = seed.value;
-    return sceneSeed === null ? createScene(cols, previous, previousTime) : createSeededScene(cols, sceneSeed, previous, previousTime);
+    const usedSeed = sceneSeed ?? seedToReproduce() ?? randomSeed();
+    reproduction.value = { query: `?seed=${usedSeed}`, cols };
+    return createSeededScene(cols, usedSeed, previous, previousTime);
 }
 
 const settledTime = () => scene.end - 2;
@@ -199,12 +211,22 @@ onBeforeUnmount(() => sound?.close());
 
 <template>
     <div ref="container" class="group relative" :data-stirring="isPointerMoving || null">
-        <canvas
-            ref="canvas"
-            role="img"
-            aria-label="Animation: Drei Stimmen als Pixelraster. Verstreute Töne ordnen sich zu Linien, eine getönte Fläche sucht eine wiederkehrende Gestalt und färbt jeden Treffer ein."
-            class="block aspect-32/14 w-full sm:aspect-56/14 lg:aspect-80/14 2xl:aspect-104/14"
-        />
+        <div class="relative">
+            <canvas
+                ref="canvas"
+                role="img"
+                aria-label="Animation: Drei Stimmen als Pixelraster. Verstreute Töne ordnen sich zu Linien, eine getönte Fläche sucht eine wiederkehrende Gestalt und färbt jeden Treffer ein."
+                class="block aspect-32/14 w-full sm:aspect-56/14 lg:aspect-80/14 2xl:aspect-104/14"
+            />
+            <div
+                v-if="isDev && reproduction"
+                class="absolute bottom-0 left-1 flex items-center gap-3 font-mono text-[10px] text-zinc-500 opacity-0 group-hover:opacity-40 hover:opacity-100 focus-within:opacity-100"
+            >
+                <button type="button" class="cursor-pointer" title="Adresse mit diesem Seed kopieren" @click="copyReproduction">
+                    {{ copied ? 'kopiert' : `${reproduction.query} · ${reproduction.cols}` }}
+                </button>
+            </div>
+        </div>
         <form
             aria-label="Steuerung der Partitur"
             class="absolute right-3 bottom-2 flex max-sm:static max-sm:mx-3 max-sm:flex-wrap max-sm:justify-between max-sm:rounded-xl max-w-[calc(100%-1.5rem)] items-center gap-1 rounded-full p-1 bg-zinc-800/90 font-mono text-xs text-zinc-200 top-area-dark:bg-zinc-100/90 top-area-dark:text-zinc-900 sm:right-5 transition-opacity duration-300 motion-reduce:transition-none"
