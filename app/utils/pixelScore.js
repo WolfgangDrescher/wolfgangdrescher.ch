@@ -7,7 +7,10 @@ const VOICE_RANGES = [[0, 5], [4, 9], [8, 13]];
 const MOTIF_LENGTH = 6;
 const COLS_PER_MOTIF_ENTRY = 14;
 const SEARCH_STEP = 0.7;
+const VOICE_STAGGER = 0.25;
 const FLIGHT_TIME = 14;
+// The silence between the last note to settle and the first of the search.
+const PAUSE_BEFORE_SEARCH = 6;
 const INK = '#18181b';
 export const MUTED = '#d4d4d8';
 export const LIGHT_PALETTE = { ink: INK, muted: MUTED };
@@ -180,24 +183,35 @@ function composeScene(cols, previous, previousTime, dice) {
         return { ...launch(target, origin, true), delay: target.delay };
     });
 
-    const searchStart = Math.max(...notes.map(note => note.delay)) + FLIGHT_TIME + 2;
+    const lastLanding = Math.max(...notes.map(note => note.delay)) + FLIGHT_TIME;
+    const searchStart = lastLanding + PAUSE_BEFORE_SEARCH + (MOTIF_LENGTH - 1) * SEARCH_STEP;
     const voices = VOICE_RANGES.map((_, voiceIndex) => {
         const voiceNotes = notes.filter(note => note.voice === voiceIndex).sort((a, b) => a.col - b.col);
         const candidates = Math.max(0, voiceNotes.length - MOTIF_LENGTH + 1);
         const hitStarts = [];
         for (let start = 0; start < candidates; start++) {
-            if (!matchesMotif(voiceNotes, start, steps, durs)) continue;
-            hitStarts.push(start);
-            const hitAt = searchStart + (start + 0.6) * SEARCH_STEP;
-            voiceNotes.slice(start, start + MOTIF_LENGTH).forEach((note) => {
-                note.hitAt = Math.min(note.hitAt ?? Infinity, hitAt);
-            });
+            if (matchesMotif(voiceNotes, start, steps, durs)) hitStarts.push(start);
         }
         return { notes: voiceNotes, candidates, hitStarts };
     });
 
-    const searchTime = Math.max(...voices.map(voice => voice.candidates)) * SEARCH_STEP;
-    return { cols, notes, ghosts, voices, searchStart, end: searchStart + searchTime + 14, isFirst: !previous };
+    const scene = { cols, notes, ghosts, voices, searchStart, isFirst: !previous };
+    // A motif note takes its color as it sounds.
+    voices.forEach((voice, voiceIndex) => voice.hitStarts.forEach((start) => {
+        for (let index = start; index < start + MOTIF_LENGTH; index++) {
+            voice.notes[index].hitAt = enteringMoment(scene, index, voiceIndex);
+        }
+    }));
+    scene.end = searchMoment(scene, Math.max(...voices.map(voice => voice.candidates))) + 14;
+    return scene;
+}
+
+const searchMoment = (scene, progress) => scene.searchStart + progress * SEARCH_STEP;
+
+// When a note enters the window of its voice, the first ones as a lead-in.
+// The voices follow one another.
+function enteringMoment(scene, index, voiceIndex) {
+    return searchMoment(scene, index - (MOTIF_LENGTH - 1) + voiceIndex * VOICE_STAGGER);
 }
 
 // The new scene takes over the notes of the previous one as they looked at previousTime.
@@ -210,27 +224,35 @@ export function createSeededScene(cols, seed) {
     return composeScene(cols, undefined, Infinity, createDice(seededRandom(seed)));
 }
 
-function windowBounds(notes, start) {
-    const rows = notes.slice(start, start + MOTIF_LENGTH).map(note => note.row);
-    const last = notes[start + MOTIF_LENGTH - 1];
-    return [notes[start].col, Math.min(...rows), last.col + last.dur, Math.max(...rows) + 1];
+// The window of a step holds the notes up to the one that just entered.
+// Before step 0 it grows from the first note.
+function windowNotes(notes, step) {
+    return notes.slice(Math.max(0, step), step + MOTIF_LENGTH);
+}
+
+function windowBounds(notes) {
+    const rows = notes.map(note => note.row);
+    const last = notes.at(-1);
+    return [notes[0].col, Math.min(...rows), last.col + last.dur, Math.max(...rows) + 1];
 }
 
 function drawSearchWindow(painter, palette, voice, voiceIndex, progress) {
-    if (progress < 0 || progress >= voice.candidates) return;
+    const firstStep = 1 - MOTIF_LENGTH;
+    if (voice.candidates === 0 || progress < firstStep || progress >= voice.candidates) return;
     const current = Math.floor(progress);
-    const next = Math.min(current + 1, voice.candidates - 1);
+    const leaving = windowNotes(voice.notes, current);
+    const entering = windowNotes(voice.notes, Math.min(current + 1, voice.candidates - 1));
     const glide = smooth((progress - current) * 1.6);
-    for (let k = 0; k < MOTIF_LENGTH; k++) {
-        const leaving = voice.notes[current + k];
-        const entering = voice.notes[next + k];
-        leaving.windowAlpha = Math.max(leaving.windowAlpha, 1 - glide);
-        entering.windowAlpha = Math.max(entering.windowAlpha, glide);
-    }
-    const from = windowBounds(voice.notes, current);
-    const to = windowBounds(voice.notes, next);
+    leaving.forEach((note) => {
+        note.windowAlpha = Math.max(note.windowAlpha, 1 - glide);
+    });
+    entering.forEach((note) => {
+        note.windowAlpha = Math.max(note.windowAlpha, glide);
+    });
+    const from = windowBounds(leaving);
+    const to = windowBounds(entering);
     const [colStart, rowStart, colEnd, rowEnd] = from.map((value, i) => value + (to[i] - value) * glide);
-    const edgeFade = clamp(progress / 1.5, 0, 1) * clamp((voice.candidates - progress) / 1.5, 0, 1);
+    const edgeFade = clamp((progress - firstStep) / 1.5, 0, 1) * clamp((voice.candidates - progress) / 1.5, 0, 1);
     const hitFlash = voice.hitStarts.includes(current) ? Math.sin(Math.PI * clamp(progress - current, 0, 1)) : 0;
     painter.shade(colStart, rowStart, colEnd, rowEnd, palette.ink, 0.06 * edgeFade * (1 - hitFlash));
     if (hitFlash > 0) painter.shade(colStart, rowStart, colEnd, rowEnd, HIT_COLORS[voiceIndex], 0.16 * edgeFade * hitFlash);
@@ -260,10 +282,32 @@ export function drawScene(painter, scene, time, palette = LIGHT_PALETTE) {
     scene.notes.forEach((note) => {
         note.windowAlpha = 0;
     });
-    const searchProgress = (time - scene.searchStart) / SEARCH_STEP;
-    scene.voices.forEach((voice, voiceIndex) => drawSearchWindow(painter, palette, voice, voiceIndex, searchProgress));
+    const progress = (time - scene.searchStart) / SEARCH_STEP;
+    scene.voices.forEach((voice, voiceIndex) => drawSearchWindow(painter, palette, voice, voiceIndex, progress));
     scene.ghosts.forEach(note => drawNote(painter, palette, scene, note, time));
     scene.notes.forEach(note => drawNote(painter, palette, scene, note, time));
+}
+
+// The events of a scene after `from` up to `to`, e.g. for its sound.
+export function sceneEvents(scene, from, to) {
+    const isDue = moment => moment > from && moment <= to;
+    // Every third column is enough to hear the notes move without a blur.
+    const audible = scene.notes.filter(note => note.col % 3 === 0);
+    // A note leaves on the pitch of the row it comes from and settles on its own.
+    const takeoffs = audible
+        .filter(note => isDue(note.delay))
+        .map(note => ({ ...note, kind: 'takeoff', row: clamp(Math.round(note.startRow), 0, SCORE_ROWS - 1) }));
+    const landings = audible
+        .filter(note => isDue(note.delay + FLIGHT_TIME))
+        .map(note => ({ ...note, kind: 'landing' }));
+    // Each window sounds the note that enters it: once per pixel, a motif note louder.
+    const entering = scene.voices.flatMap((voice, voiceIndex) => voice.notes.flatMap((note, index) => {
+        const moment = enteringMoment(scene, index, voiceIndex);
+        return Array.from({ length: note.dur }, (_, pixel) => moment + pixel * SEARCH_STEP / note.dur)
+            .filter(isDue)
+            .map(() => ({ ...note, kind: note.hitAt === undefined ? 'search' : 'hit' }));
+    }));
+    return [...takeoffs, ...landings, ...entering];
 }
 
 export function seedFromText(text) {
