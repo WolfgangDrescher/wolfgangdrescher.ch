@@ -33,3 +33,10 @@ node scripts/screenshot.js https://example.org example
 `dist/wolfgang-drescher-vita.pdf` with Puppeteer and fails if the PDF has more
 than two pages. Without the Chrome that Puppeteer downloads on install, set
 `PUPPETEER_EXECUTABLE_PATH` to a local Chrome.
+
+The open source cards show numbers from the GitHub API (commits per quarter,
+version, stars). `modules/openSourceStats` fetches them on
+`npm run generate`, and once a day at most in dev. If GitHub does not answer,
+the cards are built without them. Set `GITHUB_TOKEN` to raise the rate limit.
+`stats` in the frontmatter of `content/open-source/*.md` picks the numbers of
+a card, an empty list turns them off.

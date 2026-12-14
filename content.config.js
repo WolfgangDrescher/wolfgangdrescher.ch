@@ -28,6 +28,8 @@ export default defineContentConfig({
                 url: z.string().url(),
                 summary: z.string(),
                 role: z.enum(['author', 'contributor']).default('contributor'),
+                // Overrides the GitHub numbers on the card.
+                stats: z.array(z.enum(['commits', 'pullRequests', 'version', 'stars'])).optional(),
             }),
         }),
         vita: defineCollection({
