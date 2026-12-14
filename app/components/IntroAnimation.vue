@@ -1,15 +1,18 @@
 <script setup>
-import { useEventListener, usePreferredReducedMotion, useRafFn, useTimeoutFn } from '@vueuse/core';
+import { useEventListener, usePreferredReducedMotion, useRafFn, useTimeoutFn, watchDebounced } from '@vueuse/core';
 
 const STEP_MS = 110;
 // The controls fade in with the first pixels, slowly at first: the dark bar stands out far more than the grey pixels.
 const APPEAR_STEPS = 10;
 const APPEAR_CURVE = 2;
+const SEED_DEBOUNCE_MS = 450;
 const SHADE_BOOST_ON_DARK = 2.2;
 // The controls are dark on the light top area and light on the dark one.
 const CONTROL_CLASS = 'rounded-full text-current hover:bg-white/10 active:bg-zinc-100 active:text-zinc-900 top-area-dark:hover:bg-black/5 top-area-dark:active:bg-zinc-800 top-area-dark:active:text-zinc-100';
 // IBM Plex Mono sits high in its line box, trimming it centres the text beside the icons.
 const TRIMMED_TEXT = '[text-box:trim-both_cap_alphabetic]';
+// iOS Safari zooms into a text field with a smaller font.
+const TOUCH_FIELD_TEXT = 'touch:text-[16px]';
 // The controls leave this long after the pointer stops over the animation.
 const IDLE_HIDE_MS = 1000;
 // The controls beside the speaker only show while in use.
@@ -30,6 +33,7 @@ const canvas = useTemplateRef('canvas');
 const reducedMotion = usePreferredReducedMotion();
 const { isDark } = useTopAreaTheme();
 let scene;
+let sceneSeed = null;
 let sceneTime = 0;
 let sound;
 let soundedUntil = 0;
@@ -55,6 +59,14 @@ function playUntil(time) {
     if (isSoundOn.value && time > soundedUntil) sound.play(sceneEvents(scene, soundedUntil, time));
     soundedUntil = time;
 }
+
+// A typed name seeds its own score, case and spacing aside.
+const typedName = ref('');
+const name = ref('');
+watchDebounced(typedName, (typed) => {
+    name.value = typed.trim().replace(/\s+/g, ' ');
+}, { debounce: SEED_DEBOUNCE_MS });
+const seed = computed(() => name.value ? seedFromText(name.value.toLocaleLowerCase('de')) : null);
 
 const appearOpacity = ref(0);
 
@@ -110,26 +122,34 @@ function gridCols() {
     return Math.round(clientWidth / clientHeight * SCORE_ROWS);
 }
 
+function composeNextScene(cols, previous, previousTime) {
+    sceneSeed = seed.value;
+    return sceneSeed === null ? createScene(cols, previous, previousTime) : createSeededScene(cols, sceneSeed, previous, previousTime);
+}
+
 const settledTime = () => scene.end - 2;
 
 function paintSettled() {
     if (!scene) return;
-    if (gridCols() !== scene.cols) scene = createScene(gridCols());
+    if (gridCols() !== scene.cols || sceneSeed !== seed.value) scene = composeNextScene(gridCols());
     paint(settledTime());
 }
 
-const { pause, resume } = useRafFn(({ delta }) => {
+// Random scenes run on, a seeded one plays once and rests.
+const { pause, resume, isActive } = useRafFn(({ delta }) => {
     if (!scene) return;
     const cols = gridCols();
     const rate = sceneTime >= scene.searchStart ? searchRate.value : 1;
     sceneTime += Math.min(delta, MAX_FRAME_MS) / STEP_MS * rate;
-    if (cols !== scene.cols || sceneTime > scene.end) {
-        scene = createScene(cols, scene, sceneTime);
+    if (sceneSeed !== null) sceneTime = Math.min(sceneTime, settledTime());
+    if (cols !== scene.cols || sceneSeed !== seed.value || sceneTime > scene.end) {
+        scene = composeNextScene(cols, scene, sceneTime);
         sceneTime = 0;
         soundedUntil = 0;
     }
     paint(sceneTime);
     playUntil(sceneTime);
+    if (sceneSeed !== null && sceneTime >= settledTime()) pause();
 }, { immediate: false });
 
 const canAnimate = () => reducedMotion.value !== 'reduce';
@@ -142,14 +162,23 @@ function cycleSearchRate() {
     searchRate.value = SEARCH_RATES[(SEARCH_RATES.indexOf(searchRate.value) + 1) % SEARCH_RATES.length];
 }
 
+// Skips the debounce.
+const seedInput = useTemplateRef('seedInput');
+function clearSeed() {
+    typedName.value = '';
+    name.value = '';
+    seedInput.value.inputRef.focus();
+}
+
 function replaySearch() {
     if (!canAnimate()) return;
     sceneTime = scene.searchStart - REPLAY_LEAD_STEPS;
     soundedUntil = sceneTime;
+    resume();
 }
 
 onMounted(() => {
-    scene = createScene(gridCols());
+    scene = composeNextScene(gridCols());
     watch(reducedMotion, () => {
         if (canAnimate()) {
             resume();
@@ -159,10 +188,12 @@ onMounted(() => {
             paintSettled();
         }
     }, { immediate: true });
-    watch(isDark, () => !canAnimate() && paintSettled());
+    // The notes fly on from where they are.
+    watch(seed, () => canAnimate() ? resume() : paintSettled());
+    watch(isDark, () => !isActive.value && paintSettled());
 });
 
-useEventListener('resize', () => !canAnimate() && paintSettled());
+useEventListener('resize', () => !isActive.value && paintSettled());
 onBeforeUnmount(() => sound?.close());
 </script>
 
@@ -181,6 +212,25 @@ onBeforeUnmount(() => sound?.close());
             :style="{ opacity: appearOpacity }"
             @submit.prevent
         >
+            <UInput
+                id="motif-seed"
+                ref="seedInput"
+                v-model="typedName"
+                placeholder="Dein Name als Motiv"
+                aria-label="Name als Ausgangspunkt für ein eigenes Motiv"
+                maxlength="60"
+                autocomplete="off"
+                spellcheck="false"
+                variant="none"
+                size="xs"
+                class="min-w-24 max-sm:basis-full"
+                :class="ON_DEMAND"
+                :ui="{ base: ['w-[calc(19ch+1.25rem)] max-sm:w-full pl-3 max-sm:pl-1 font-mono text-xs text-zinc-200 placeholder:text-zinc-400 top-area-dark:text-zinc-900 top-area-dark:placeholder:text-zinc-500', TOUCH_FIELD_TEXT, typedName && 'pe-7'], trailing: 'pe-0' }"
+            >
+                <template v-if="typedName" #trailing>
+                    <UButton icon="i-lucide-x" color="neutral" variant="ghost" size="xs" :class="CONTROL_CLASS" aria-label="Zurück zur endlosen Animation" @click="clearSeed" />
+                </template>
+            </UInput>
             <UButton v-if="!isStill" icon="i-lucide-rotate-ccw" color="neutral" variant="ghost" size="xs" :class="[CONTROL_CLASS, ON_DEMAND]" aria-label="Suche noch einmal abspielen" @click="replaySearch" />
             <UButton
                 v-if="!isStill"
@@ -205,5 +255,8 @@ onBeforeUnmount(() => sound?.close());
                 @click="toggleSound"
             />
         </form>
+        <p class="sr-only" aria-live="polite">
+            {{ seed === null ? '' : `Die Partitur zeigt das Motiv für ${name}.` }}
+        </p>
     </div>
 </template>

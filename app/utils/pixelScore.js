@@ -219,9 +219,9 @@ export function createScene(cols, previous, previousTime = Infinity) {
     return composeScene(cols, previous, previousTime, createDice(Math.random));
 }
 
-// The same seed and cols always give the same scene.
-export function createSeededScene(cols, seed) {
-    return composeScene(cols, undefined, Infinity, createDice(seededRandom(seed)));
+// The same seed and cols always give the same notes.
+export function createSeededScene(cols, seed, previous, previousTime = Infinity) {
+    return composeScene(cols, previous, previousTime, createDice(seededRandom(seed)));
 }
 
 // The window of a step holds the notes up to the one that just entered.
