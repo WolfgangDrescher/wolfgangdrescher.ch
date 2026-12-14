@@ -2,9 +2,11 @@
 import { useEventListener, usePreferredReducedMotion, useRafFn } from '@vueuse/core';
 
 const STEP_MS = 110;
+const SHADE_BOOST_ON_DARK = 2.2;
 
 const canvas = useTemplateRef('canvas');
 const reducedMotion = usePreferredReducedMotion();
+const { isDark } = useTopAreaTheme();
 let scene;
 let sceneStartedAt = 0;
 
@@ -45,9 +47,9 @@ function paint(time) {
             const bottom = Math.min(height, Math.round(rowEnd * cell) - gap + padding);
             context.beginPath();
             context.roundRect(left, top, right - left, bottom - top, Math.round(cell * 0.3));
-            fill(color, alpha);
+            fill(color, isDark.value ? alpha * SHADE_BOOST_ON_DARK : alpha);
         },
-    }, scene, time);
+    }, scene, time, isDark.value ? DARK_PALETTE : LIGHT_PALETTE);
 }
 
 // The CSS aspect ratio sets the grid, so pixels shrink per breakpoint.
@@ -82,6 +84,7 @@ onMounted(() => {
             resume();
         }
     }, { immediate: true });
+    watch(isDark, () => reducedMotion.value === 'reduce' && paintSettled());
 });
 
 useEventListener('resize', () => {

@@ -26,7 +26,7 @@
                     target="_blank"
                     icon="i-simple-icons-github"
                     size="xl"
-                    class="rounded-full bg-primary-700 px-6 py-3 font-mono text-xs font-normal hover:bg-primary-800"
+                    class="rounded-full bg-primary-700 px-6 py-3 font-mono text-xs font-normal text-white hover:bg-primary-800"
                 >
                     github.com/WolfgangDrescher
                 </UButton>

@@ -16,6 +16,9 @@
     }
 }
 
+/* Set on <html> by the color mode, see nuxt.config.ts. */
+@custom-variant top-area-dark (&:is([data-top-area="dark"] .top-area, [data-top-area="dark"] .top-area *));
+
 @utility card-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
@@ -43,6 +46,16 @@
         --link-slur-depth: 0.34em;
         color: var(--color-teal-800);
         transition: --link-slur-depth 0.7s var(--pluck), color 0.15s;
+    }
+
+    /* Lightened to stay legible on the dark top area. */
+    &:is([data-top-area="dark"] .top-area *) {
+        color: var(--color-teal-400);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M0 .6 Q50 19 100 .6 Q50 12.5 0 .6Z' fill='%232dd4bf' stroke='%232dd4bf' vector-effect='non-scaling-stroke' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+        &:hover {
+            color: var(--color-teal-300);
+        }
     }
 
     @media (prefers-reduced-motion: reduce) {

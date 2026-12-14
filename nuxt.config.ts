@@ -13,8 +13,13 @@ export default defineNuxtConfig({
         defaults: { height: 630 },
     },
     css: ['~/assets/css/main.css'],
-    ui: {
-        colorMode: false,
+    // The color mode only reaches the top area of the home page, the rest of the site stays light.
+    colorMode: {
+        preference: 'light',
+        fallback: 'light',
+        storageKey: 'top-area-theme',
+        dataValue: 'top-area',
+        classPrefix: 'top-area-',
     },
     content: {
         experimental: {

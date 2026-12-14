@@ -4,8 +4,10 @@ usePageMeta({ hasPortrait: true });
 
 <template>
     <div class="flex flex-col gap-24">
-        <IntroAnimation class="-my-8" />
-        <HeroSection />
+        <TopArea class="flex flex-col gap-24">
+            <IntroAnimation class="-my-8" />
+            <HeroSection />
+        </TopArea>
         <ProjectsSection />
         <OpenSourceSection />
         <VitaSection />

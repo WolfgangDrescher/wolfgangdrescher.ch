@@ -10,6 +10,9 @@ const SEARCH_STEP = 0.7;
 const FLIGHT_TIME = 14;
 const INK = '#18181b';
 export const MUTED = '#d4d4d8';
+export const LIGHT_PALETTE = { ink: INK, muted: MUTED };
+// Ink and resting pixels swap roles on a dark ground, the hit colors stay.
+export const DARK_PALETTE = { ink: '#fafafa', muted: '#3f3f46' };
 const HIT_COLORS = ['#dc2626', '#0ea5e9', '#14b8a6'];
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -213,7 +216,7 @@ function windowBounds(notes, start) {
     return [notes[start].col, Math.min(...rows), last.col + last.dur, Math.max(...rows) + 1];
 }
 
-function drawSearchWindow(painter, voice, voiceIndex, progress) {
+function drawSearchWindow(painter, palette, voice, voiceIndex, progress) {
     if (progress < 0 || progress >= voice.candidates) return;
     const current = Math.floor(progress);
     const next = Math.min(current + 1, voice.candidates - 1);
@@ -229,11 +232,11 @@ function drawSearchWindow(painter, voice, voiceIndex, progress) {
     const [colStart, rowStart, colEnd, rowEnd] = from.map((value, i) => value + (to[i] - value) * glide);
     const edgeFade = clamp(progress / 1.5, 0, 1) * clamp((voice.candidates - progress) / 1.5, 0, 1);
     const hitFlash = voice.hitStarts.includes(current) ? Math.sin(Math.PI * clamp(progress - current, 0, 1)) : 0;
-    painter.shade(colStart, rowStart, colEnd, rowEnd, INK, 0.06 * edgeFade * (1 - hitFlash));
+    painter.shade(colStart, rowStart, colEnd, rowEnd, palette.ink, 0.06 * edgeFade * (1 - hitFlash));
     if (hitFlash > 0) painter.shade(colStart, rowStart, colEnd, rowEnd, HIT_COLORS[voiceIndex], 0.16 * edgeFade * hitFlash);
 }
 
-function drawNote(painter, scene, note, time) {
+function drawNote(painter, palette, scene, note, time) {
     const { flight, col, row } = flightPosition(note, time);
     if (note.isGhost && flight >= 1) return;
     const length = flight < 0.5 ? note.startDur : note.dur;
@@ -245,22 +248,22 @@ function drawNote(painter, scene, note, time) {
     const paint = (color, opacity) => {
         for (let k = 0; k < length; k++) painter.pixel(col + k * spread, row, color, opacity);
     };
-    paint(MUTED, alpha);
+    paint(palette.muted, alpha);
     if (note.startColor) paint(note.startColor, alpha * clamp(1 - 2 * flight, 0, 1));
     if (note.isGhost) return;
     const hit = note.hitAt === undefined ? 0 : fadeIn(time, note.hitAt, 1.2);
-    if (note.windowAlpha > 0 && hit <= 0) paint(INK, alpha * note.windowAlpha);
+    if (note.windowAlpha > 0 && hit <= 0) paint(palette.ink, alpha * note.windowAlpha);
     if (hit > 0) paint(HIT_COLORS[note.voice], alpha * hit);
 }
 
-export function drawScene(painter, scene, time) {
+export function drawScene(painter, scene, time, palette = LIGHT_PALETTE) {
     scene.notes.forEach((note) => {
         note.windowAlpha = 0;
     });
     const searchProgress = (time - scene.searchStart) / SEARCH_STEP;
-    scene.voices.forEach((voice, voiceIndex) => drawSearchWindow(painter, voice, voiceIndex, searchProgress));
-    scene.ghosts.forEach(note => drawNote(painter, scene, note, time));
-    scene.notes.forEach(note => drawNote(painter, scene, note, time));
+    scene.voices.forEach((voice, voiceIndex) => drawSearchWindow(painter, palette, voice, voiceIndex, searchProgress));
+    scene.ghosts.forEach(note => drawNote(painter, palette, scene, note, time));
+    scene.notes.forEach(note => drawNote(painter, palette, scene, note, time));
 }
 
 export function seedFromText(text) {
