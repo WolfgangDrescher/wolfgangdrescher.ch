@@ -1,25 +1,19 @@
 <script setup>
-import { useEventListener, usePreferredReducedMotion, useClipboard, useRafFn, useTimeoutFn, watchDebounced } from '@vueuse/core';
+import { useEventListener, usePreferredReducedMotion, useClipboard, useRafFn, watchDebounced } from '@vueuse/core';
 
 const STEP_MS = 110;
-// The controls fade in with the first pixels, slowly at first: the dark bar stands out far more than the grey pixels.
+// The controls fade in with the first pixels, slowly at first so that the score comes first.
 const APPEAR_STEPS = 10;
 const APPEAR_CURVE = 2;
 const SEED_DEBOUNCE_MS = 450;
 const SHADE_BOOST_ON_DARK = 2.2;
-// The controls are dark on the light top area and light on the dark one.
-const CONTROL_CLASS = 'rounded-full text-current hover:bg-white/10 focus-visible:bg-white/10 focus-visible:ring-0 focus-visible:outline-none active:bg-zinc-100 active:text-zinc-900 top-area-dark:hover:bg-black/5 top-area-dark:focus-visible:bg-black/5 top-area-dark:active:bg-zinc-800 top-area-dark:active:text-zinc-100';
+const CONTROL_CLASS = 'rounded-full text-current hover:bg-zinc-900/5 hover:text-zinc-900 focus-visible:bg-zinc-900/5 focus-visible:text-zinc-900 focus-visible:ring-0 focus-visible:outline-none active:bg-zinc-900/10 top-area-dark:hover:bg-white/10 top-area-dark:hover:text-white top-area-dark:focus-visible:bg-white/10 top-area-dark:focus-visible:text-white top-area-dark:active:bg-white/15';
+// The controls beside the speaker only show while the sound is on.
+const APPEARING = 'transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none';
 // IBM Plex Mono sits high in its line box, trimming it centres the text beside the icons.
 const TRIMMED_TEXT = '[text-box:trim-both_cap_alphabetic]';
 // iOS Safari zooms into a text field with a smaller font.
 const TOUCH_FIELD_TEXT = 'touch:text-[16px]';
-// The controls leave this long after the pointer stops over the animation, or after the last touch.
-const IDLE_HIDE_MS = 1000;
-const TOUCH_HIDE_MS = 3000;
-// The controls beside the speaker only show while in use.
-const ON_DEMAND = 'hidden opacity-0 controls-shown:inline-flex controls-shown:opacity-100 transition-[opacity,background-color,color,display] transition-discrete duration-300 starting:opacity-0 motion-reduce:transition-none';
-// While the sound plays the speaker leaves with them, the score is enjoyed without controls.
-const HIDDEN_WHILE_PLAYING = 'opacity-0 controls-shown:opacity-100';
 const MAX_RANDOM_SEED = 1e9;
 // Longer frames come from a background tab and must not skip ahead.
 const MAX_FRAME_MS = 100;
@@ -39,48 +33,6 @@ let sceneSeed = null;
 let sceneTime = 0;
 let sound;
 let soundedUntil = 0;
-
-const container = useTemplateRef('container');
-const isRecentlyActive = ref(false);
-let hideDelay = IDLE_HIDE_MS;
-const { start: restartIdleTimer } = useTimeoutFn(() => (isRecentlyActive.value = false), () => hideDelay, { immediate: false });
-// Without an event the delay of the last pointer stays, e.g. after picking from the scale list.
-function markActive(event) {
-    if (event) hideDelay = event.pointerType === 'touch' ? TOUCH_HIDE_MS : IDLE_HIDE_MS;
-    isRecentlyActive.value = true;
-    restartIdleTimer();
-}
-useEventListener(container, 'pointermove', markActive);
-useEventListener(container, 'pointerdown', markActive);
-// A finger leaves right after every tap.
-useEventListener(container, 'pointerleave', (event) => {
-    if (event.pointerType !== 'touch') isRecentlyActive.value = false;
-});
-
-// Held across a move within the controls: in between nothing has the focus and the next control would hide.
-const form = useTemplateRef('form');
-const hasKeyboardFocus = ref(false);
-useEventListener(form, 'focusin', async (event) => {
-    hasKeyboardFocus.value = event.target.matches(':focus-visible');
-    if (hasKeyboardFocus.value && enteredFromAbove(event)) {
-        await nextTick();
-        form.value.querySelector('input, button').focus();
-    }
-});
-// Tab lands on the speaker, the only control shown before the focus arrives; start at the first one instead.
-function enteredFromAbove({ relatedTarget }) {
-    return relatedTarget && !form.value.contains(relatedTarget)
-        && relatedTarget.compareDocumentPosition(form.value) & Node.DOCUMENT_POSITION_FOLLOWING;
-}
-useEventListener(form, 'focusout', (event) => {
-    if (!form.value.contains(event.relatedTarget)) hasKeyboardFocus.value = false;
-});
-
-// After a pick with the pointer the focus would return to the list's button and keep the controls shown.
-let isPointerInput = false;
-useEventListener('pointerdown', () => (isPointerInput = true), { capture: true });
-useEventListener('keydown', () => (isPointerInput = false), { capture: true });
-const scaleListContent = { onCloseAutoFocus: event => isPointerInput && event.preventDefault() };
 
 // Browsers only start sound after a click.
 const isSoundOn = ref(false);
@@ -248,7 +200,7 @@ onBeforeUnmount(() => sound?.close());
 </script>
 
 <template>
-    <div ref="container" class="group relative" :data-controls-shown="isRecentlyActive || hasKeyboardFocus || null">
+    <div class="group">
         <div class="relative">
             <canvas
                 ref="canvas"
@@ -266,14 +218,13 @@ onBeforeUnmount(() => sound?.close());
             </div>
         </div>
         <form
-            ref="form"
             aria-label="Steuerung der Partitur"
-            class="absolute right-3 bottom-2 flex max-sm:flex-wrap max-sm:justify-between max-sm:rounded-2xl max-w-[calc(100%-1.5rem)] items-center gap-1 rounded-full p-1 bg-zinc-800/90 font-mono text-xs text-zinc-200 top-area-dark:bg-zinc-100/90 top-area-dark:text-zinc-900 sm:right-5 transition-opacity duration-300 motion-reduce:transition-none"
-            :class="{ [HIDDEN_WHILE_PLAYING]: isSoundOn, 'transition-none': appearOpacity !== null }"
+            class="mt-3 mr-3 ml-auto flex w-fit flex-col gap-1 font-mono text-xs text-zinc-500 top-area-dark:text-zinc-400 motion-reduce:flex-row motion-reduce:items-center sm:mt-5 sm:mr-5 sm:flex-row sm:items-center"
             :style="{ opacity: appearOpacity }"
             @submit.prevent
         >
             <UInput
+                v-if="isSoundOn"
                 id="motif-seed"
                 ref="seedInput"
                 v-model="typedName"
@@ -284,50 +235,50 @@ onBeforeUnmount(() => sound?.close());
                 spellcheck="false"
                 variant="none"
                 size="xs"
-                class="min-w-24 max-sm:basis-full"
-                :class="ON_DEMAND"
-                :ui="{ base: ['w-[calc(19ch+1.25rem)] max-sm:w-full pl-3 max-sm:pl-1 font-mono text-xs text-zinc-200 placeholder:text-zinc-400 top-area-dark:text-zinc-900 top-area-dark:placeholder:text-zinc-500', TOUCH_FIELD_TEXT, typedName && 'pe-7'], trailing: 'pe-0' }"
+                class="w-0 min-w-full motion-reduce:w-auto motion-reduce:min-w-0 sm:w-auto sm:min-w-0"
+                :class="APPEARING"
+                :ui="{ base: ['w-full motion-reduce:w-[calc(19ch+1.25rem)] sm:w-[calc(19ch+1.25rem)] rounded-full bg-zinc-900/5 pl-3 font-mono text-xs text-zinc-900 placeholder:text-zinc-500 top-area-dark:bg-white/10 top-area-dark:text-white top-area-dark:placeholder:text-zinc-400', TOUCH_FIELD_TEXT, typedName && 'pe-7'], trailing: 'pe-0' }"
             >
                 <template v-if="typedName" #trailing>
                     <UButton icon="i-lucide-x" color="neutral" variant="ghost" size="xs" :class="CONTROL_CLASS" aria-label="Zurück zur endlosen Animation" @click="clearSeed" />
                 </template>
             </UInput>
-            <UButton v-if="!isStill" icon="i-lucide-rotate-ccw" color="neutral" variant="ghost" size="xs" :class="[CONTROL_CLASS, ON_DEMAND]" aria-label="Suche noch einmal abspielen" @click="replaySearch" />
-            <UButton
-                v-if="!isStill"
-                color="neutral"
-                variant="ghost"
-                size="xs"
-                :class="[CONTROL_CLASS, ON_DEMAND]"
-                class="w-9 justify-center tabular-nums"
-                :label="RATE_LABELS[searchRate]"
-                :ui="{ label: TRIMMED_TEXT }"
-                :aria-label="`Tempo der Suche: ${RATE_LABELS[searchRate]}, ändern`"
-                @click="cycleSearchRate"
-            />
-            <USelect
-                v-if="!isStill"
-                v-model="scaleName"
-                :items="Object.keys(SCALES)"
-                :content="scaleListContent"
-                @update:open="open => open || markActive()"
-                aria-label="Skala"
-                variant="none"
-                size="xs"
-                :class="[CONTROL_CLASS, ON_DEMAND]"
-                class="min-w-0"
-                :ui="{ base: 'h-6 font-mono text-xs', value: ['text-current', TRIMMED_TEXT], trailingIcon: 'text-current', content: 'w-max min-w-(--reka-select-trigger-width)', item: 'gap-4 font-mono text-xs' }"
-            />
-            <UButton
-                :icon="isSoundOn ? 'i-lucide-volume-2' : 'i-lucide-volume-x'"
-                color="neutral"
-                variant="ghost"
-                size="xs"
-                :class="CONTROL_CLASS"
-                :aria-label="isSoundOn ? 'Ton ausschalten' : 'Ton einschalten'"
-                :aria-pressed="isSoundOn"
-                @click="toggleSound"
-            />
+            <div class="flex items-center justify-end gap-1">
+                <UButton v-if="isSoundOn && !isStill" icon="i-lucide-rotate-ccw" color="neutral" variant="ghost" size="xs" :class="[CONTROL_CLASS, APPEARING]" aria-label="Suche noch einmal abspielen" @click="replaySearch" />
+                <UButton
+                    v-if="isSoundOn && !isStill"
+                    color="neutral"
+                    variant="ghost"
+                    size="xs"
+                    :class="[CONTROL_CLASS, APPEARING]"
+                    class="w-9 justify-center tabular-nums"
+                    :label="RATE_LABELS[searchRate]"
+                    :ui="{ label: TRIMMED_TEXT }"
+                    :aria-label="`Tempo der Suche: ${RATE_LABELS[searchRate]}, ändern`"
+                    @click="cycleSearchRate"
+                />
+                <USelect
+                    v-if="isSoundOn && !isStill"
+                    v-model="scaleName"
+                    :items="Object.keys(SCALES)"
+                    aria-label="Skala"
+                    variant="none"
+                    size="xs"
+                    :class="[CONTROL_CLASS, APPEARING]"
+                    class="min-w-0"
+                    :ui="{ base: 'h-6 font-mono text-xs', value: ['text-current', TRIMMED_TEXT], trailingIcon: 'text-current', content: 'w-max min-w-(--reka-select-trigger-width)', item: 'gap-4 font-mono text-xs' }"
+                />
+                <UButton
+                    :icon="isSoundOn ? 'i-lucide-volume-2' : 'i-lucide-volume-x'"
+                    color="neutral"
+                    variant="ghost"
+                    size="xs"
+                    :class="CONTROL_CLASS"
+                    :aria-label="isSoundOn ? 'Ton ausschalten' : 'Ton einschalten'"
+                    :aria-pressed="isSoundOn"
+                    @click="toggleSound"
+                />
+            </div>
         </form>
         <p class="sr-only" aria-live="polite">
             {{ seed === null ? '' : `Die Partitur zeigt das Motiv für ${name}.` }}
