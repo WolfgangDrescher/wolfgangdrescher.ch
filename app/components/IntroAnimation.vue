@@ -13,8 +13,9 @@ const CONTROL_CLASS = 'rounded-full text-current hover:bg-white/10 focus-visible
 const TRIMMED_TEXT = '[text-box:trim-both_cap_alphabetic]';
 // iOS Safari zooms into a text field with a smaller font.
 const TOUCH_FIELD_TEXT = 'touch:text-[16px]';
-// The controls leave this long after the pointer stops over the animation.
+// The controls leave this long after the pointer stops over the animation, or after the last touch.
 const IDLE_HIDE_MS = 1000;
+const TOUCH_HIDE_MS = 3000;
 // The controls beside the speaker only show while in use.
 const ON_DEMAND = 'hidden opacity-0 controls-shown:inline-flex controls-shown:opacity-100 transition-[opacity,background-color,color,display] transition-discrete duration-300 starting:opacity-0 motion-reduce:transition-none';
 // While the sound plays the speaker leaves with them, the score is enjoyed without controls.
@@ -41,13 +42,20 @@ let soundedUntil = 0;
 
 const container = useTemplateRef('container');
 const isRecentlyActive = ref(false);
-const { start: restartIdleTimer } = useTimeoutFn(() => (isRecentlyActive.value = false), IDLE_HIDE_MS, { immediate: false });
-function markActive() {
+let hideDelay = IDLE_HIDE_MS;
+const { start: restartIdleTimer } = useTimeoutFn(() => (isRecentlyActive.value = false), () => hideDelay, { immediate: false });
+// Without an event the delay of the last pointer stays, e.g. after picking from the scale list.
+function markActive(event) {
+    if (event) hideDelay = event.pointerType === 'touch' ? TOUCH_HIDE_MS : IDLE_HIDE_MS;
     isRecentlyActive.value = true;
     restartIdleTimer();
 }
 useEventListener(container, 'pointermove', markActive);
-useEventListener(container, 'pointerleave', () => (isRecentlyActive.value = false));
+useEventListener(container, 'pointerdown', markActive);
+// A finger leaves right after every tap.
+useEventListener(container, 'pointerleave', (event) => {
+    if (event.pointerType !== 'touch') isRecentlyActive.value = false;
+});
 
 // Held across a move within the controls: in between nothing has the focus and the next control would hide.
 const form = useTemplateRef('form');
@@ -260,7 +268,7 @@ onBeforeUnmount(() => sound?.close());
         <form
             ref="form"
             aria-label="Steuerung der Partitur"
-            class="absolute right-3 bottom-2 flex max-sm:static max-sm:mx-3 max-sm:mt-3 max-sm:flex-wrap max-sm:justify-between max-sm:rounded-xl max-w-[calc(100%-1.5rem)] items-center gap-1 rounded-full p-1 bg-zinc-800/90 font-mono text-xs text-zinc-200 top-area-dark:bg-zinc-100/90 top-area-dark:text-zinc-900 sm:right-5 transition-opacity duration-300 motion-reduce:transition-none"
+            class="absolute right-3 bottom-2 flex max-sm:flex-wrap max-sm:justify-between max-sm:rounded-2xl max-w-[calc(100%-1.5rem)] items-center gap-1 rounded-full p-1 bg-zinc-800/90 font-mono text-xs text-zinc-200 top-area-dark:bg-zinc-100/90 top-area-dark:text-zinc-900 sm:right-5 transition-opacity duration-300 motion-reduce:transition-none"
             :class="{ [HIDDEN_WHILE_PLAYING]: isSoundOn, 'transition-none': appearOpacity !== null }"
             :style="{ opacity: appearOpacity }"
             @submit.prevent

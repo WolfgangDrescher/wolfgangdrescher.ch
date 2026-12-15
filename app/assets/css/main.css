@@ -18,16 +18,15 @@
 
 @custom-variant touch (@media (hover: none));
 
-/* The controls of the intro beside the speaker: always on touch or a narrow screen, else while in use. */
+/* The controls of the intro beside the speaker, shown while in use. A tap leaves a sticky hover behind. */
 @custom-variant controls-shown {
-    @media (width < 40rem) {
+    &:is(.group:is([data-controls-shown], :has([aria-expanded="true"])) *) {
         @slot;
     }
-    @media (hover: none) {
-        @slot;
-    }
-    &:is(.group:is([data-controls-shown], :has(form:hover), :has([aria-expanded="true"])) *) {
-        @slot;
+    @media (hover: hover) {
+        &:is(.group:has(form:hover) *) {
+            @slot;
+        }
     }
 }
 
