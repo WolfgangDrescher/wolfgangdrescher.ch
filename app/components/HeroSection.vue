@@ -7,7 +7,7 @@
             height="220"
             densities="x1 x2"
             format="webp"
-            class="size-28 self-center rounded-full md:col-start-2 md:row-start-2 md:size-44 md:self-start"
+            class="size-28 self-center rounded-full portrait-ring [--portrait-ring-width:5px] md:col-start-2 md:row-start-2 md:size-44 md:self-start md:[--portrait-ring-width:9px]"
         />
         <h1 class="text-center font-sans text-[clamp(2rem,9.5vw,5.2rem)]/none font-extrabold tracking-[-0.0115em] whitespace-nowrap md:col-span-2 md:row-start-1 md:text-left">
             Wolfgang Drescher

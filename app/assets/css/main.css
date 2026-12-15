@@ -21,6 +21,24 @@
 /* Set on <html> by the color mode, see nuxt.config.ts. */
 @custom-variant top-area-dark (&:is([data-top-area="dark"] .top-area, [data-top-area="dark"] .top-area *));
 
+/* A shadow rather than a border, so the photo can cast its own shadow onto the ring.
+   The light ring lies as far below white as zinc-800 lies above zinc-900.
+   Only a wide, faint lift keeps the edge of the ring sharp. */
+@utility portrait-ring {
+    --portrait-photo-shadow: rgb(0 0 0 / 0.35);
+    --portrait-lift-color: rgb(0 0 0 / 0.1);
+    box-shadow:
+        0 0 3px var(--portrait-photo-shadow),
+        0 0 0 var(--portrait-ring-width) var(--portrait-ring-color, oklch(93.6% 0.003 286.3)),
+        var(--portrait-lift, 0 0 24px calc(var(--portrait-ring-width) - 3px) var(--portrait-lift-color));
+
+    @variant top-area-dark {
+        --portrait-ring-color: var(--color-zinc-800);
+        --portrait-photo-shadow: rgb(0 0 0 / 0.6);
+        --portrait-lift-color: rgb(0 0 0 / 0.5);
+    }
+}
+
 @utility card-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));

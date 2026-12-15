@@ -74,7 +74,7 @@ const personalGroups = [
                     </div>
                 </div>
             </div>
-            <img src="/portrait.jpg" alt="" class="absolute top-0 right-[20mm] size-[38mm] rounded-full border-[1.5mm] border-white object-cover">
+            <img src="/portrait.jpg" alt="" class="absolute top-[1.5mm] right-[21.5mm] size-[35mm] rounded-full object-cover portrait-ring [--portrait-ring-color:var(--color-white)] [--portrait-ring-width:1.5mm] [--portrait-lift:0_0_4px_1.5mm_rgb(0_0_0/0.16)]">
         </div>
         <PixelEdge :rows="FRAYED_BOTTOM_EDGE" class="absolute top-full left-0 -translate-y-px text-zinc-100" />
     </header>
