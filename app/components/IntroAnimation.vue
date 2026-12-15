@@ -269,7 +269,7 @@ onBeforeUnmount(() => sound?.close());
                     :ui="{ base: 'h-6 font-mono text-xs', value: ['text-current', TRIMMED_TEXT], trailingIcon: 'text-current', content: 'w-max min-w-(--reka-select-trigger-width)', item: 'gap-4 font-mono text-xs' }"
                 />
                 <UButton
-                    :icon="isSoundOn ? 'i-lucide-volume-2' : 'i-lucide-volume-x'"
+                    :icon="isSoundOn ? 'i-lucide-volume-2' : 'i-lucide-volume-off'"
                     color="neutral"
                     variant="ghost"
                     size="xs"
