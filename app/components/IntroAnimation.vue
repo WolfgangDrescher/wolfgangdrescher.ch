@@ -274,7 +274,7 @@ onBeforeUnmount(() => sound?.close());
                     variant="ghost"
                     size="xs"
                     :class="CONTROL_CLASS"
-                    :aria-label="isSoundOn ? 'Ton ausschalten' : 'Ton einschalten'"
+                    aria-label="Ton"
                     :aria-pressed="isSoundOn"
                     @click="toggleSound"
                 />

@@ -1,4 +1,6 @@
 <script setup>
+import { useMounted } from '@vueuse/core';
+
 const sections = [
     { label: 'Projekte', to: '/#projekte' },
     { label: 'Open Source', to: '/#open-source' },
@@ -8,8 +10,11 @@ const sections = [
 // On the home page the hero shows the name and the GitHub link.
 const isHome = computed(() => useRoute().path === '/');
 
-// Only the browser knows the stored choice, so both states render and CSS shows the right one before the app starts.
-const { toggle } = useTopAreaTheme();
+// Only the browser knows the stored choice.
+// CSS shows the right icon before the app starts, aria-pressed follows once mounted.
+const { isDark, toggle } = useTopAreaTheme();
+const isMounted = useMounted();
+const isDarkPressed = computed(() => isMounted.value && isDark.value);
 
 // Zero-based like an array index.
 const sectionNumber = index => `${String(index).padStart(2, '0')}.`;
@@ -44,12 +49,12 @@ const sectionNumber = index => `${String(index).padStart(2, '0')}.`;
             size="sm"
             square
             class="rounded-full top-area-dark:text-white top-area-dark:hover:bg-zinc-800 sm:-ml-3"
+            aria-label="Dunkler Kopfbereich"
+            :aria-pressed="isDarkPressed"
             @click="toggle"
         >
-            <UIcon name="i-lucide-moon" class="size-4 top-area-dark:hidden" />
-            <UIcon name="i-lucide-sun" class="hidden size-4 top-area-dark:block" />
-            <span class="sr-only top-area-dark:hidden">Kopfbereich dunkel schalten</span>
-            <span class="sr-only hidden top-area-dark:inline">Kopfbereich hell schalten</span>
+            <UIcon name="i-lucide-sun" class="size-4 top-area-dark:hidden" />
+            <UIcon name="i-lucide-moon" class="hidden size-4 top-area-dark:block" />
         </UButton>
     </UContainer>
 </template>
