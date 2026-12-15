@@ -260,7 +260,7 @@ onBeforeUnmount(() => sound?.close());
         <form
             ref="form"
             aria-label="Steuerung der Partitur"
-            class="absolute right-3 bottom-2 flex max-sm:static max-sm:mx-3 max-sm:flex-wrap max-sm:justify-between max-sm:rounded-xl max-w-[calc(100%-1.5rem)] items-center gap-1 rounded-full p-1 bg-zinc-800/90 font-mono text-xs text-zinc-200 top-area-dark:bg-zinc-100/90 top-area-dark:text-zinc-900 sm:right-5 transition-opacity duration-300 motion-reduce:transition-none"
+            class="absolute right-3 bottom-2 flex max-sm:static max-sm:mx-3 max-sm:mt-3 max-sm:flex-wrap max-sm:justify-between max-sm:rounded-xl max-w-[calc(100%-1.5rem)] items-center gap-1 rounded-full p-1 bg-zinc-800/90 font-mono text-xs text-zinc-200 top-area-dark:bg-zinc-100/90 top-area-dark:text-zinc-900 sm:right-5 transition-opacity duration-300 motion-reduce:transition-none"
             :class="{ [HIDDEN_WHILE_PLAYING]: isSoundOn, 'transition-none': appearOpacity !== null }"
             :style="{ opacity: appearOpacity }"
             @submit.prevent
