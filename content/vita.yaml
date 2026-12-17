@@ -11,10 +11,10 @@ skills:
           - [{ name: "**kern", isFavorite: true }, { name: Humdrum }]
     - title: Frameworks und Tools
       rows:
-          - [{ name: Vue, isFavorite: true }, { name: Nuxt, isFavorite: true }, { name: Tailwind }, { name: Symfony }]
+          - [{ name: Vue, isFavorite: true }, { name: Nuxt, isFavorite: true }, { name: Tailwind }]
+          - [{ name: Node.js }, { name: Symfony }, { name: Docker }]
+          - [{ name: Git }, { name: GitHub Actions }, { name: Linux }]
           - [{ name: humlib, isFavorite: true }, { name: Verovio }]
-          - [{ name: Node.js }, { name: Git }, { name: GitHub Actions }]
-          - [{ name: Docker }, { name: Linux }]
 entries:
     - period: "2010"
       description: Matura am Gymnasium Leonhard Basel mit dem Schwerpunktfach Musik

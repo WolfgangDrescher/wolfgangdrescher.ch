@@ -39,7 +39,7 @@ const personalGroups = [
                         </p>
                     </div>
                 </div>
-                <div class="grid grid-cols-[auto_auto_auto] justify-start gap-x-[5mm] gap-y-4 font-mono text-[.68rem]/[1.5]">
+                <div class="grid grid-cols-[auto_auto_auto] justify-start gap-x-[6mm] gap-y-4 font-mono text-[.68rem]/[1.5]">
                     <div v-for="group in personalGroups" :key="group.title" class="flex flex-col gap-1.5">
                         <p class="font-medium">
                             <span class="text-primary-700">*&gt;</span>{{ group.title }}
