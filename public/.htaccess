@@ -1,2 +1,9 @@
 # Written by `nuxt generate`.
 ErrorDocument 404 /404.html
+
+# The PDF keeps its URL across builds, so browsers must revalidate it.
+<IfModule mod_headers.c>
+    <Files "wolfgang-drescher-vita.pdf">
+        Header set Cache-Control "no-cache"
+    </Files>
+</IfModule>
