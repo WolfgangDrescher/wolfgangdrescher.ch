@@ -26,7 +26,7 @@ useHead({
                 <HumdrumBarline class="text-zinc-900" />
                 <span class="mt-1.5 flex justify-between text-zinc-600">
                     <span aria-hidden="true" class="font-medium text-primary-700">*-</span>
-                    <span>Stand {{ printedOn }} · wolfgangdrescher.ch/vita</span>
+                    <span>Stand {{ printedOn }} · <a href="https://wolfgangdrescher.ch/vita">wolfgangdrescher.ch/vita</a></span>
                 </span>
             </footer>
         </div>

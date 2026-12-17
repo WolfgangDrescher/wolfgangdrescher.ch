@@ -8,10 +8,10 @@ const SCORE_SEED = 7;
 const MUTED_ON_GREY = '#c4c4cb';
 
 const contactLinks = [
-    { protocol: 'https://', label: 'wolfgangdrescher.ch' },
-    { protocol: 'mailto:', label: 'drescher.wolfgang@gmail.com' },
-    { protocol: 'tel:', label: '+49 1578 7743377' },
-    { protocol: 'https://', label: 'github.com/WolfgangDrescher' },
+    { protocol: 'https://', label: 'wolfgangdrescher.ch', href: 'https://wolfgangdrescher.ch' },
+    { protocol: 'mailto:', label: 'drescher.wolfgang@gmail.com', href: 'mailto:drescher.wolfgang@gmail.com' },
+    { protocol: 'tel:', label: '+49 1578 7743377', href: 'tel:+4915787743377' },
+    { protocol: 'https://', label: 'github.com/WolfgangDrescher', href: 'https://github.com/WolfgangDrescher' },
 ];
 const personalGroups = [
     { title: 'Person', facts: ['Wolfgang Julius Franz Drescher', 'geboren am 3. August 1991', 'in Muttenz (Schweiz)', 'deutsche Staatsangehörigkeit'] },
@@ -68,7 +68,7 @@ const personalGroups = [
                         </p>
                         <ul>
                             <li v-for="link in contactLinks" :key="link.label">
-                                <span class="text-zinc-400">{{ link.protocol }}</span>{{ link.label }}
+                                <a :href="link.href"><span class="text-zinc-400">{{ link.protocol }}</span>{{ link.label }}</a>
                             </li>
                         </ul>
                     </div>

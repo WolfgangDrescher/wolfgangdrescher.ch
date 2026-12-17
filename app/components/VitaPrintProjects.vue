@@ -12,7 +12,7 @@ const featuredProjects = computed(() => projects.value.filter(project => project
             <article v-for="project in featuredProjects" :key="project.url">
                 <h3 class="flex items-baseline justify-between gap-3 font-sans text-base/[1.45] font-extrabold">
                     {{ project.title }}
-                    <span class="font-mono text-[.68rem] font-normal text-zinc-600">{{ project.label }}</span>
+                    <a :href="project.url" class="font-mono text-[.68rem] font-normal text-zinc-600">{{ project.label }}</a>
                 </h3>
                 <ContentRenderer :value="project" class="text-[.92rem]/[1.4] *:my-0" />
                 <p class="mt-1.5 font-mono text-[.68rem]/[1.5] text-zinc-600">
